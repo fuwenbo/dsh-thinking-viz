@@ -951,6 +951,6 @@ test('drawAurora 使用离屏缓存、30fps 节流与页面隐藏降载', () => 
 test('aurora 浅色/深色、920/800/680 的布局约束', () => {
   const body = SOURCE.slice(SOURCE.indexOf('.tv-aurora {'), SOURCE.indexOf('.tv-aurora .tv-thought'));
   assert.match(body, /grid-template-columns: minmax\(0, 68%\) 150px/);
-  assert.match(SOURCE, /@container \(max-width: 700px\)[\s\S]*?\.tv-aurora \.tv-side \{ display: none; \}/);
+  assert.match(SOURCE, /@container \(max-width: 700px\)[\s\S]*?\.tv-aurora \.tv-side, \.tv-side \{ display: none; \}/);
   assert.match(SOURCE, /\.tv-aurora \{[\s\S]*?height: 64px/);
 });

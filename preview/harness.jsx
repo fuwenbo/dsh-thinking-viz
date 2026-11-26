@@ -51,6 +51,18 @@ if (scene === 'tools') {
     { callId: 'c2', name: 'bash', turn: 2, step: 4, time: Date.now() - 800, phase: 'preparing', subCalls: [], args: mockArgs }
   ];
 }
+if (scene === 'manytools') {
+  const names = ['read_file', 'bash', 'grep', 'write', 'web_search', 'edit_file'];
+  runningCalls = names.map((name, i) => ({
+    callId: 'm' + i,
+    name,
+    turn: 2,
+    step: 4,
+    time: Date.now() - (6 - i) * 900,
+    phase: 'start',
+    args: mockArgs
+  }));
+}
 
 const chatStore = createStore({
   legacy: {
@@ -189,6 +201,15 @@ async function main() {
       count += 1;
       mountDock('dock-' + count);
     }, 1500);
+  }
+  if (params.get('cycle') === '1') {
+    const skins = ['aurora', 'matrix', 'gauge'];
+    let index = 0;
+    setInterval(() => {
+      index = (index + 1) % skins.length;
+      window.localStorage.setItem('dsh-thinking-viz:settings:v2', JSON.stringify({ style: skins[index], theme, tools: true }));
+      mountDock('dock-cycle-' + index);
+    }, 900);
   }
 
   if (openSettings) {

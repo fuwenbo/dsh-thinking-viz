@@ -318,6 +318,7 @@ window.__ModuleLoader__.load({
   position: relative;
   box-sizing: border-box;
   flex: none;
+  min-height: var(--tv-h-card);
   container-type: inline-size;
   width: calc(
     100% -
@@ -343,7 +344,7 @@ window.__ModuleLoader__.load({
   box-shadow: var(--dsw-elevation-panel);
   color: var(--tv-fg);
   font-family: inherit;
-  animation: tv-in 220ms ease-out;
+  animation: tv-in var(--tv-motion) ease-out;
   --tv-bg: color-mix(in srgb, var(--dsw-specific-menu) 92%, transparent);
   --tv-fg: var(--dsw-alias-label-primary);
   --tv-dim: var(--dsw-alias-label-tertiary);
@@ -352,6 +353,12 @@ window.__ModuleLoader__.load({
   --tv-accent: var(--dsw-alias-brand-primary);
   --tv-surface: var(--dsw-alias-bg-layer-2);
   --tv-panel: var(--dsw-alias-bg-layer-1);
+  --tv-h-card: 118px;
+  --tv-h-head: 32px;
+  --tv-h-body: 64px;
+  --tv-h-rail: 22px;
+  --tv-font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --tv-motion: 220ms;
 }
 .tv-root[data-theme='dark'] {
   --tv-bg: rgba(20, 21, 27, 0.94);
@@ -403,8 +410,9 @@ window.__ModuleLoader__.load({
   display: flex;
   align-items: center;
   gap: 8px;
-  min-height: 32px;
-  padding: 6px 10px 6px 12px;
+  box-sizing: border-box;
+  height: var(--tv-h-head);
+  padding: 0 10px 0 12px;
 }
 .tv-orb {
   position: relative;
@@ -551,7 +559,7 @@ window.__ModuleLoader__.load({
   /* Fixed band: text length, skin and tool activity never push the composer
      (and therefore the transcript) up or down mid-turn. Skins clip inside. */
   box-sizing: border-box;
-  height: 64px;
+  height: var(--tv-h-body);
   padding: 0 12px 8px;
   overflow: hidden;
 }
@@ -560,7 +568,7 @@ window.__ModuleLoader__.load({
   box-sizing: border-box;
   align-items: center;
   gap: 6px;
-  height: 22px;
+  height: var(--tv-h-rail);
   padding: 0 12px;
   overflow: hidden;
   color: var(--tv-dim);
@@ -659,8 +667,18 @@ window.__ModuleLoader__.load({
 }
 .tv-act[data-state='running'] b { animation: tv-live 1.1s ease-in-out infinite; }
 .tv-act[data-state='failed'] {
-  border-color: color-mix(in srgb, #e5534b 55%, transparent);
+  border-style: dashed;
+  border-color: color-mix(in srgb, #e5534b 62%, transparent);
+  background: rgba(229, 83, 75, 0.10);
   color: var(--tv-fg);
+}
+.tv-act-flag {
+  flex: none;
+  color: #e5534b;
+  font-size: 9px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 1;
 }
 .tv-act[data-state='failed'] b { background: #e5534b; animation: none; }
 .tv-more {
@@ -672,6 +690,7 @@ window.__ModuleLoader__.load({
 }
 .tv-tool-more { flex: none; padding-left: 2px; }
 .tv-rail-none { overflow: hidden; color: var(--tv-dim); opacity: 0.6; text-overflow: ellipsis; }
+.tv-more-narrow { display: none; }
 
 /* ---------- aurora: sky curtain (VISUAL-03) ---------- */
 .tv-root[data-skin='aurora'] {
@@ -735,6 +754,10 @@ window.__ModuleLoader__.load({
   mask-image: linear-gradient(180deg, transparent 0, #000 22%, #000 100%);
 }
 .tv-aurora .tv-text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
   margin: 0;
   color: transparent;
   background: linear-gradient(180deg, var(--tv-aurora-text-top) 0%, var(--tv-aurora-text-bottom) 100%);
@@ -1253,20 +1276,16 @@ window.__ModuleLoader__.load({
 }
 @container (max-width: 700px) {
   .tv-aurora { grid-template-columns: minmax(0, 1fr); }
-  .tv-aurora .tv-side { display: none; }
-}
-@container (max-width: 620px) {
-  .tv-aurora { grid-template-columns: minmax(0, 1fr); }
-  .tv-side { display: none; }
-  .tv-live { display: none; }
-  .tv-phase { max-width: 38%; }
+  .tv-aurora .tv-side, .tv-side { display: none; }
+  .tv-live, .tv-cps { display: none; }
+  .tv-phase { max-width: 44%; }
+  .tv-act-3 { display: none; }
+  .tv-more-wide { display: none; }
+  .tv-more-narrow { display: inline; }
 }
 @container (max-width: 560px) {
-  .tv-phase { max-width: 34%; }
-  .tv-cps { display: none; }
-}
-@container (max-width: 460px) {
-  .tv-elapsed, .tv-cps { display: none; }
+  .tv-phase { max-width: 40%; }
+  .tv-elapsed { display: none; }
 }
 `;
 
@@ -1948,6 +1967,8 @@ window.__ModuleLoader__.load({
       const t = props.t;
       /* The rail keeps its 22px height at all times, so the first activity
          cannot push the composer up mid-turn. */
+      const total = Number.isFinite(props.total) ? props.total : items.length + (props.overflow || 0);
+      const narrowOverflow = Math.max(0, total - 2);
       if (items.length === 0) {
         return h(
           'div',
@@ -1961,9 +1982,12 @@ window.__ModuleLoader__.load({
         { className: 'tv-rail' },
         h('span', { className: 'tv-rail-title' }, t('rail.title')),
         props.overflow > 0
-          ? h('span', { className: 'tv-more', title: t('rail.more').replace('{n}', String(props.overflow)) }, t('rail.more').replace('{n}', String(props.overflow)))
+          ? h('span', { className: 'tv-more tv-more-wide', title: t('rail.more').replace('{n}', String(props.overflow)) }, t('rail.more').replace('{n}', String(props.overflow)))
           : null,
-        items.map(item => {
+        narrowOverflow > 0
+          ? h('span', { className: 'tv-more tv-more-narrow', title: t('rail.more').replace('{n}', String(narrowOverflow)) }, t('rail.more').replace('{n}', String(narrowOverflow)))
+          : null,
+        items.map((item, index) => {
           const running = item.status === 'running';
           const failed = item.status === 'failed';
           const state = failed ? 'failed' : (running ? 'running' : 'done');
@@ -1977,12 +2001,13 @@ window.__ModuleLoader__.load({
             'span',
             {
               key: item.callId,
-              className: 'tv-act',
+              className: 'tv-act tv-act-' + (index + 1),
               'data-state': state,
               'data-cat': item.category || 'other',
               title: title
             },
             h('b', { 'aria-hidden': 'true' }),
+            failed ? h('i', { className: 'tv-act-flag', 'aria-hidden': 'true' }, '!') : null,
             h('em', null, activityLabel(item, t)),
             running || seconds < 0.1 ? null : h('u', null, seconds.toFixed(1) + 's')
           );
@@ -2474,9 +2499,12 @@ window.__ModuleLoader__.load({
           var current = liveRef.current;
           if (!current || !canvas.isConnected) return;
           var reduced = prefersReduced();
-          if (!reduced || Date.now() - lastStatic > 450) {
-            lastStatic = Date.now();
-            lastPaint = Date.now();
+          var stamp = Date.now();
+          /* One shared 30fps ceiling for every skin canvas. */
+          if (!reduced && lastPaint > 0 && stamp - lastPaint < 33) return;
+          if (!reduced || stamp - lastStatic > 450) {
+            lastStatic = stamp;
+            lastPaint = stamp;
             draw(canvas, current);
           }
         };
@@ -2849,23 +2877,32 @@ window.__ModuleLoader__.load({
       if (!reduced) st.t += dt;
 
       const target = auroraEnergy(s.cps, s.phase);
-      const attack = target > st.energy ? 3.2 : 1.05;
-      st.energy += (target - st.energy) * Math.min(1, dt * attack);
-
-      if (s.phase !== st.prevPhase) {
-        st.prevPhase = s.phase;
-        st.from = { a: st.colors.a, b: st.colors.b, glow: st.colors.glow };
+      if (reduced) {
+        /* Reduced motion is a still picture: no easing, no phase cross-fade. */
+        st.energy = target;
         const next = auroraPalette(s.phase);
-        st.to = { a: hexToRgb(next.a), b: hexToRgb(next.b), glow: hexToRgb(next.glow) };
-        st.mix = 0;
+        st.prevPhase = s.phase;
+        st.mix = 1;
+        st.colors = { a: hexToRgb(next.a), b: hexToRgb(next.b), glow: hexToRgb(next.glow) };
+      } else {
+        const attack = target > st.energy ? 3.2 : 1.05;
+        st.energy += (target - st.energy) * Math.min(1, dt * attack);
+
+        if (s.phase !== st.prevPhase) {
+          st.prevPhase = s.phase;
+          st.from = { a: st.colors.a, b: st.colors.b, glow: st.colors.glow };
+          const next = auroraPalette(s.phase);
+          st.to = { a: hexToRgb(next.a), b: hexToRgb(next.b), glow: hexToRgb(next.glow) };
+          st.mix = 0;
+        }
+        st.mix = Math.min(1, st.mix + dt * 0.55);
+        const eased = 1 - Math.pow(1 - st.mix, 3);
+        st.colors = {
+          a: mixRgb(st.from.a, st.to.a, eased),
+          b: mixRgb(st.from.b, st.to.b, eased),
+          glow: mixRgb(st.from.glow, st.to.glow, eased)
+        };
       }
-      st.mix = Math.min(1, st.mix + dt * 0.55);
-      const eased = 1 - Math.pow(1 - st.mix, 3);
-      st.colors = {
-        a: mixRgb(st.from.a, st.to.a, eased),
-        b: mixRgb(st.from.b, st.to.b, eased),
-        glow: mixRgb(st.from.glow, st.to.glow, eased)
-      };
 
       const energy = st.energy;
       const ev = auroraEventMix(s, now);
@@ -3435,15 +3472,19 @@ window.__ModuleLoader__.load({
           }
         };
         readColors();
+        let lastPaint = 0;
         const loop = () => {
           const current = liveRef.current;
           if (current && canvas.isConnected) {
             const now = Date.now();
-            if (now - colorsAt > 1000) {
-              colorsAt = now;
-              readColors();
+            if (!lastPaint || now - lastPaint >= 33) {
+              lastPaint = now;
+              if (now - colorsAt > 1000) {
+                colorsAt = now;
+                readColors();
+              }
+              drawDino(canvas, current.text, current.cps, current.reasoningChars + current.answerChars, current.phase, brand, dim);
             }
-            drawDino(canvas, current.text, current.cps, current.reasoningChars + current.answerChars, current.phase, brand, dim);
           }
           frame = window.requestAnimationFrame(loop);
         };
@@ -4447,7 +4488,7 @@ window.__ModuleLoader__.load({
       });
       const elapsedSeconds = turnStart > 0 ? Math.max(0, (now - turnStart) / 1000) : -1;
       const activeTool = runningCalls.length > 0 ? runningCalls[runningCalls.length - 1].name : '';
-      const activities = settings.tools ? activityTrail(book, 4) : [];
+      const activities = settings.tools ? activityTrail(book, 3) : [];
       const activityOverflow = settings.tools ? Math.max(0, book.activities.size - activities.length) : 0;
       const work = currentWork(book, {
         pending: pending,
@@ -4596,7 +4637,7 @@ window.__ModuleLoader__.load({
           ? null
           : skin === 'matrix'
             ? h('div', { className: 'tv-rail tv-rail-spacer', 'aria-hidden': 'true' })
-            : h(ActivityRail, { items: activities, overflow: activityOverflow, now: now, t: t })
+            : h(ActivityRail, { items: activities, overflow: activityOverflow, total: book.activities.size, now: now, t: t })
       );
     }
 

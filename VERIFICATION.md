@@ -192,3 +192,35 @@ node --test test/smoke.mjs    # 45/45 通过
 - 真实 DSH 会话仍未验证：需要重启装配 0.9.0 的 client bundle，并在已登录窗口确认连续输出、工具调用、等待三种场景；本报告不声称已在真实会话确认。
 - 浅色幕帘的观感依赖屏幕与周围白底，静态截图中比深色更含蓄；若需要更强的「极光感」，可再提高幕帘 alpha 或增加一层暖色副幕。
 - 光幕纹理的竖向条纹在 920px 下最清晰，680px 下会显得更稀；这是按宽度等比缩放的结果，未做逐像素回归。
+
+## 十一、ITERATION VISUAL-04（集成与统一布局）
+
+### 已执行
+
+- 合并前审计：三分支的改动都已在 `visual-03-aurora` 当前树上（Matrix 改动早于 `git init`，包含在基线 `a817648`）；`client.js` 中每个皮肤只有一份定义（MatrixSkin 3170、DinoSkin 3416、GaugeSkin 3460、AuroraSkin 3497、FactorySkin 4190、DeepSkin 4205），无重复注册；`client.js` 无 `__tvDebug` / `console.log` / `debugger`。
+- 统一骨架：新增 `--tv-h-card:118px`、`--tv-h-head:32px`、`--tv-h-body:64px`、`--tv-h-rail:22px`、`--tv-font-mono`、`--tv-motion:220ms`；`.tv-root` 设 `min-height`，`.tv-head` 改 `border-box` 并收到 32px；`.tv-body`、`.tv-rail` 改用 token。
+- Rail：`activityTrail(book, 3)`；`ActivityRail` 接收真实 `total`，920 显示 3 条 +3，≤700 显示 2 条 +4；failed 增加红色虚线边框与 `!` 前缀，running 仍用品牌色脉冲，避免红色皮肤的 running 与 failed 撞色。
+- 断点：容器 ≤700px 隐藏 cps、实时点、第三条活动；≤560px 隐藏耗时；520px 保留阶段、轮次·步数、核心文本与两个入口。
+- 30fps 统一门限：`useCanvasLoop` 内 33ms 绘制门限；小恐龙自带 rAF 循环也加同样门限。rAF 仍按屏幕刷新调度，但不会每帧重绘。
+- reduced-motion：Aurora 在 reduced 模式下能量直接取目标值、相位色不再缓动，保证画面静止；Matrix 保持静态一帧；Racing dt=0。
+- 新增 `test/integration.mjs`（真实 React + harness + Playwright）：
+  - 三皮肤 × 920/800/680/520：`root=118 / head=32 / body=64 / rail=22`、`scrollWidth <= clientWidth`、阶段文字非空；窄屏 cps/实时点隐藏、chip 保留。
+  - rail：920 → 3 条 +3；680 → 2 条 +4；状态枚举只允许 running/done/failed。
+  - 主题切换：三皮肤 Canvas 截图 sha1 前后不同，确认真实重绘。
+  - reduced-motion：aurora/matrix 600ms 内两帧完全一致。
+  - 连续切皮肤 3.9s：每 150ms 采样，Canvas 数始终 ≤1，结束 root=118，无 pageerror。
+  - 结果 **32/32 通过**。
+- 测试：`node --check client.js` 通过；`node --test test/smoke.mjs` **75/75**；`node test/integration.mjs` **32/32**。
+- 性能（headless Chromium，920px、DPR2、3s，假数据）：
+  - 全屏清屏/填充帧率：aurora 29.1、matrix 26.7、gauge 27.5、dino 29.5、factory 29.1、deepsea 28.7 fps。
+  - 长任务 0；单 Canvas；堆增量 364–970KB。
+  - 注：这是无头 + 假数据的测量，真实会话仍需用户机器观察。
+- 预览：`preview/out/` 全量重拍无 pageerror；关键图为 `aurora-920/800/680/520`、`aurora-thinking`（浅色）、`aurora-waiting`、`matrix-920/680/520/light/tools`、`gauge-920/680/520/light/tools/waiting`、`rail-many-920/680`。
+- 文档与版本：README 增 VISUAL-04，新增 `VISUAL-SPEC.md`、`VISUAL-CHANGELOG.md`；`package.json` 1.0.0；分支 `visual-03-aurora` 提交后快进合入 `main`。
+
+### 未完成 / 限制
+
+- 真实 DSH 会话的四状态截图（连续思考、连续工具、等待、最终回答）仍未完成：当前 GUI 返回 401，窗口截图被 macOS 屏幕录制权限挡住；无法在不绕过认证的前提下补图，本报告不声称已完成真实会话验收。
+- 性能数据来自 headless + 假会话；真实会话的 CPU/GPU、长会话内存增长需要在用户机器上观察。
+- 520px 下 header 只有阶段、chip、设置与折叠；耗时与 cps 按设计隐藏，未提供悬浮提示。
+- 六皮肤在 680px 左右的构图都经过截图检查，但未做 1px 级像素回归；后续改样式时以 `VISUAL-SPEC.md` 的断点与高度为准。
