@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Thinking visualiser",
+    "description": "While the model works, show the real reasoning stream, current activity and tool trail above the composer; six skins (aurora, matrix, dino, race, factory, deep sea) and theme are configurable from the plugin detail page."
+  }
+}

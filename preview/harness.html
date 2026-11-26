@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>dsh-thinking-viz · design preview</title>
+<style>
+  :root {
+    --dsh-composer-side-clearance: 0px;
+    --dsh-composer-dock-inset: 0px;
+    --dsh-composer-card-max-width: 760px;
+    --dsw-specific-menu: #ffffff;
+    --dsw-alias-label-primary: #191a1f;
+    --dsw-alias-label-secondary: #454852;
+    --dsw-alias-label-tertiary: #7b7f8c;
+    --dsw-alias-border-l1: #e7e8ec;
+    --dsw-alias-border-l4: #d3d5dc;
+    --dsw-alias-bg-layer-2: #f1f2f5;
+    --dsw-alias-bg-base: #ffffff;
+    --dsw-alias-brand-primary: #4d6bfe;
+    --dsw-alias-interactive-bg-hover: rgba(0, 0, 0, 0.04);
+    --dsw-menu-backdrop-filter: blur(18px);
+    --dsw-elevation-panel: 0 10px 34px rgba(18, 20, 28, 0.12);
+    --dsw-radius-lg: 12px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: #f4f5f7;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  }
+  body[data-theme='dark'] {
+    background: #0e0f14;
+  }
+  .stage {
+    width: min(760px, calc(100vw - 32px));
+    margin: 48px auto;
+  }
+  .sender {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    color: #8a8f9d;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+  }
+  .sender i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #4d6bfe;
+  }
+  .composer {
+    display: flex;
+    align-items: center;
+    min-height: 52px;
+    padding: 0 14px;
+    border-radius: 12px;
+    background: #ffffff;
+    color: #b6b9c3;
+    font-size: 13px;
+    box-shadow: 0 0 0 1px #e7e8ec, 0 6px 18px rgba(18, 20, 28, 0.05);
+  }
+  body[data-theme='dark'] .composer {
+    background: #1b1c22;
+    color: #6f7380;
+    box-shadow: 0 0 0 1px #2a2c35;
+  }
+  .badge {
+    position: fixed;
+    right: 14px;
+    bottom: 12px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: rgba(0, 0, 0, 0.55);
+    color: #fff;
+    font-size: 10px;
+    letter-spacing: 0.04em;
+    opacity: 0.7;
+  }
+  .stack { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
+  body[data-theme='dark'] {
+    --dsw-alias-bg-base: #14151a;
+    --dsw-alias-bg-layer-2: #1d1f26;
+    --dsw-alias-label-primary: #eceef4;
+    --dsw-alias-label-tertiary: #969aa8;
+    --dsw-alias-border-l1: #2c2f38;
+    --dsw-alias-interactive-bg-hover: rgba(255, 255, 255, 0.06);
+  }
+  body[data-scene='detail'] .sender,
+  body[data-scene='detail'] .composer { display: none; }
+  body[data-scene='detail'] .stage { margin-top: 40px; }
+  .tv-detail-host {
+    width: min(680px, 100%);
+    margin: 0 auto;
+    padding: 20px 22px 24px;
+    border-radius: 14px;
+    background: var(--dsw-alias-bg-base);
+    box-shadow: 0 0 0 1px var(--dsw-alias-border-l1), 0 8px 24px rgba(18, 20, 28, 0.06);
+  }
+  .tv-detail-kicker {
+    margin-bottom: 10px;
+    color: var(--dsw-alias-label-tertiary);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+  }
+</style>
+</head>
+<body>
+  <div class="stage">
+    <div class="sender"><i></i> LIVE MODEL RUNNING</div>
+    <div class="stack" id="stage"></div>
+    <div class="composer">给这次改版补上轮次、步数和工具信息…</div>
+  </div>
+  <div class="badge">design preview · mock data</div>
+  <script>
+    const query = new URLSearchParams(location.search);
+    const theme = query.get('theme');
+    if (theme === 'dark') document.body.dataset.theme = 'dark';
+    document.body.dataset.scene = query.get('scene') || 'thinking';
+  </script>
+  <script src="./bundle.js"></script>
+</body>
+</html>
