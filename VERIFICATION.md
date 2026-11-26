@@ -158,7 +158,7 @@ node --test test/smoke.mjs    # 45/45 通过
 
 - 分支与基线：项目此前无 Git，本轮 `git init` 并提交基线 `a817648`（`snapshot before VISUAL-02 racing rework`），在 `visual-02-racing` 分支开发；`.gitignore` 排除 `node_modules/`、`preview/bundle.js`、`preview/out/`。
 - 统一投影：新增 `raceProject(z,w,h)`、`raceLaneX`、`raceObstacleSize`、`raceSpeed`、`raceCarRect`、`raceFreeLane` 六个纯函数；`drawRace` 与后续绘制全部使用同一套坐标，不再写死分辨率。
-- 重写 `drawRace(canvas, signals, cars)`：60/40 分栏；玩家 44px、对手 26px；真实文本增量 → 三车道路障（阴影/侧面/顶面/警示条/字符），每车道最多一块、同屏 3 块、近处最多 2 块；ETA 提前 1.55s 变道，弹簧 64/13.5；30fps 节流、页面隐藏跳过、reduced-motion 静止；工具开始琥珀警示、完成通过脉冲、失败红闪、等待降速。
+- 重写 `drawRace(canvas, signals, cars)`：60/40 分栏；玩家 44px、对手 26px；真实文本增量 → 三车道路障（阴影/侧面/顶面/警示条/字符），每车道最多一块、同屏最多 2 块；ETA 提前 1.55s 变道，弹簧 64/13.5；30fps 节流、页面隐藏跳过、reduced-motion 静止；工具开始琥珀警示、完成通过脉冲、失败红闪、等待降速。
 - 右侧真实思考区：深色渐变、14px 分隔渐隐、「真实思考」标签、底部两行、末 12 字暖金；窄屏按比例缩放。
 - HUD：真实 `cpsShown` + 速度条；无数据时 `idle`；`animCps` 与展示值分离。
 - 测试：`node --check client.js` 通过；`node --test test/smoke.mjs` **65/65**。新增 10 项：project 地平线与底部、宽度缩放、三车道对称、障碍尺寸连续、速度封顶、车辆不越界与 110:87、玩家/对手不重叠、空闲车道、1.55s 提前变道、统一投影/障碍上限/reduced-motion。

@@ -851,5 +851,5 @@ test('drawRace 使用统一投影、障碍上限与 reduced-motion', () => {
   assert.match(body, /raceProject\(/);
   assert.match(body, /raceObstacleSize\(/);
   assert.match(body, /prefersReduced\(\)/);
-  assert.match(body, /st\.obs\.length < 3/);
+  assert.match(body, /st\.obs\.length < 2/);
 });

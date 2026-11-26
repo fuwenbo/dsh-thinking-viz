@@ -2160,7 +2160,7 @@ window.__ModuleLoader__.load({
       for (const ob of st.obs) ob.z += dt * (0.26 + st.speed / 560);
       st.obs = st.obs.filter((ob) => ob.z < 1.02);
       const nearBlocks = st.obs.filter((ob) => ob.z > 0.35).length;
-      if (now - st.lastSpawn > 220 && st.queue.length > 0 && st.obs.length < 3 && nearBlocks < 2) {
+      if (now - st.lastSpawn > 220 && st.queue.length > 0 && st.obs.length < 2 && nearBlocks < 2) {
         const taken = st.obs.map((ob) => ob.lane);
         const lane = raceFreeLane(taken, st.spawnCount + st.obs.length * 5);
         if (lane >= 0) {
