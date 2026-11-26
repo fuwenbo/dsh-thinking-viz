@@ -61,7 +61,7 @@ window.__ModuleLoader__.load({
 
     function pickRaceLane(obstacles, rate, lane) {
       const current = laneImpact(obstacles, rate, lane);
-      if (current > 0.85) return lane;
+      if (current > 1.55) return lane;
       let best = lane;
       let bestEta = current;
       for (const cand of [0, 1, 2]) {
@@ -73,6 +73,54 @@ window.__ModuleLoader__.load({
         }
       }
       return best;
+    }
+
+    /* ---- racing geometry: one projection for road, cars and obstacles ---- */
+    function raceProject(z, width, height) {
+      var t = Math.max(0, Math.min(1, Number(z) || 0));
+      var horizon = Math.max(2, Math.round(height * 0.05));
+      var bottom = height - 2;
+      var halfTop = width * 0.115;
+      var halfBottom = width * 0.455;
+      var ease = Math.pow(t, 1.45);
+      return {
+        z: t,
+        horizon: horizon,
+        y: horizon + (bottom - horizon) * t,
+        half: halfTop + (halfBottom - halfTop) * ease,
+        scale: 0.34 + 0.66 * ease
+      };
+    }
+
+    function raceLaneX(lane, z, width, height) {
+      var p = raceProject(z, width, height);
+      return width / 2 + (Number(lane) - 1) * p.half * 0.56;
+    }
+
+    function raceObstacleSize(z) {
+      return 8 + Math.max(0, Math.min(1, Number(z) || 0)) * 12;
+    }
+
+    function raceSpeed(cps) {
+      return 26 + Math.min(150, Math.max(0, Number(cps) || 0) * 3.2);
+    }
+
+    function raceCarRect(lane, z, width, height, carWidth) {
+      var p = raceProject(z, width, height);
+      var w = Math.min(carWidth, p.half * 0.46);
+      var h = w * (87 / 110);
+      var x = raceLaneX(lane, z, width, height);
+      return { x: x, ground: p.y, width: w, height: h, left: x - w / 2, right: x + w / 2, top: p.y - h, bottom: p.y };
+    }
+
+    function raceFreeLane(occupied, seed) {
+      var taken = {};
+      for (var i = 0; i < (occupied || []).length; i += 1) taken[occupied[i]] = true;
+      var free = [];
+      for (var lane = 0; lane < 3; lane += 1) if (!taken[lane]) free.push(lane);
+      if (free.length === 0) return -1;
+      var pick = Math.abs(Math.floor(Number(seed) || 0)) % free.length;
+      return free[pick];
     }
 
     function pickCars() {
@@ -138,6 +186,7 @@ window.__ModuleLoader__.load({
         'settings.theme.dark': 'Dark',
         'settings.tools': 'Show activity trail',
         'gauge.avg': '2.5s avg',
+        'race.read': 'LIVE THINKING',
         'matrix.real': 'Glyphs come from the live reasoning text, in arrival order.',
         'style.aurora': 'Aurora',
         'style.aurora.hint': 'Calm stream',
@@ -214,6 +263,7 @@ window.__ModuleLoader__.load({
         'settings.theme.dark': '深色',
         'settings.tools': '显示活动轨迹',
         'gauge.avg': '2.5s 均速',
+        'race.read': '真实思考',
         'matrix.real': '字符来自当前真实思考文本，按到达顺序下落。',
         'style.aurora': '极光',
         'style.aurora.hint': '平静流',
@@ -929,43 +979,63 @@ window.__ModuleLoader__.load({
 /* ---------- race ---------- */
 .tv-race {
   display: grid;
-  grid-template-columns: minmax(180px, 45%) minmax(0, 1fr);
-  height: 56px;
-  margin: 0;
+  grid-template-columns: minmax(0, 60%) minmax(0, 1fr);
+  height: 64px;
+  margin: 0 0 -8px;
   overflow: hidden;
+  border-radius: 6px;
+  background: #0a0f16;
 }
 .tv-race-stage {
   position: relative;
-  height: 56px;
+  height: 64px;
   overflow: hidden;
-  border-right: 1px solid var(--tv-line);
+  border-right: 1px solid rgba(143, 160, 184, 0.18);
+  background: #0a0f16;
 }
 .tv-race-stage canvas { display: block; width: 100%; height: 100%; }
+.tv-race-read::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 14px;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(8, 14, 21, 0.92), rgba(8, 14, 21, 0));
+}
 .tv-race-read {
+  position: relative;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
   min-width: 0;
-  height: 56px;
-  padding: 0 12px 3px 10px;
+  height: 64px;
+  padding: 17px 10px 5px 12px;
   overflow: hidden;
-  -webkit-mask-image: linear-gradient(180deg, transparent 0, transparent 10%, #000 48%, #000 100%);
-  mask-image: linear-gradient(180deg, transparent 0, transparent 10%, #000 48%, #000 100%);
+  background: linear-gradient(90deg, #0a0f16 0%, #0c1219 55%, #0a0f16 100%);
+}
+.tv-race-tag {
+  position: absolute;
+  top: 2px;
+  left: 12px;
+  color: rgba(147, 167, 192, 0.72);
+  font-size: 8px;
+  line-height: 10px;
+  letter-spacing: 0.16em;
 }
 .tv-race-line {
   display: -webkit-box;
   margin: 0;
   overflow: hidden;
-  color: var(--tv-dim);
-  font-size: 11px;
-  line-height: 17px;
+  color: #c9d8ea;
+  font-size: 10.5px;
+  line-height: 15px;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
-.tv-race-hint { color: var(--tv-dim); font-size: 10.5px; opacity: 0.7; }
-
+.tv-race .tv-fresh { color: #ffd08a; }
+.tv-race-hint { color: rgba(147, 167, 192, 0.72); font-size: 10.5px; line-height: 14px; }
 /* ---------- factory ---------- */
 .tv-factory,
 .tv-deep {
@@ -2005,82 +2075,122 @@ window.__ModuleLoader__.load({
       return { ctx: ctx, width: width, height: height };
     }
 
+    const RACE_COLORS = {
+      sky: '#080e15',
+      roadFar: '#121a23',
+      roadNear: '#27313d',
+      edge: '#8fa0b8',
+      dash: '#7d8ea6',
+      amber: '#ffb454',
+      red: '#ff6052',
+      fg: '#eaf3ff',
+      dim: '#93a7c0',
+      brand: '#5aa9ff'
+    };
+
     /**
-     * Chase-cam racer: the model's own characters become blocks on the road,
-     * two pixel cars (random pair each turn) weave through them, and the
-     * scroll speed follows the real characters-per-second rate.
+     * Arcade chase-cam: one projection drives the road, both cars and every
+     * character obstacle. The right column keeps the live reasoning readable.
      */
-    function drawRace(canvas, text, cps, charsTotal, palette, avgLabel, cars, turn) {
+    function drawRace(canvas, signals, cars) {
       const fitted = fitCanvas(canvas);
       if (!fitted) return;
       const ctx = fitted.ctx;
       const W = fitted.width;
       const H = fitted.height;
       const now = performance.now();
+      const reduced = prefersReduced();
       let st = canvas.__race;
       if (!st) {
         st = canvas.__race = {
-          last: now, speed: 0, car: 1, target: 1, carVel: 0, turn: turn,
-          rival: 0, rivalTarget: 0, rivalVel: 0, rivalZ: 0.56,
-          obs: [], queue: [], spawned: 0, phase: 0, spawnCount: 0
+          last: now, paint: 0, speed: 0, car: 1, target: 1, carVel: 0,
+          rival: 0, rivalTarget: 0, rivalVel: 0, rivalZ: 0.46,
+          obs: [], queue: [], spawned: 0, spawnCount: 0, phase: 0,
+          turn: signals.turn, step: signals.step, seenDone: 0, seenFail: 0,
+          flash: 0, warn: 0, pass: 0, lastSpawn: 0
         };
       }
-      const dt = Math.min(0.05, Math.max(0.008, (now - st.last) / 1000));
+      if (!reduced && now - st.paint < 33) return;
+      const dt = reduced ? 0 : Math.min(0.06, Math.max(0.008, (now - st.last) / 1000));
+      st.paint = now;
       st.last = now;
 
-      if (charsTotal < st.spawned || turn !== st.turn) {
+      const turn = signals.turn;
+      const step = signals.step;
+      if (turn !== st.turn || step !== st.step || st.spawned > signals.reasoningChars + signals.answerChars) {
         st.turn = turn;
+        st.step = step;
         st.spawned = 0;
         st.queue.length = 0;
         st.obs.length = 0;
       }
-      const speedTarget = 28 + Math.min(132, cps * 4);
-      st.speed += (speedTarget - st.speed) * Math.min(1, dt * 2.5);
-      st.phase = (st.phase + st.speed * dt * 0.011) % 1;
 
-      const fresh = Math.min(24, Math.max(0, charsTotal - st.spawned));
-      if (text && fresh > 0) {
-        const glyphs = Array.from(String(text).replace(/\s+/g, ''));
-        for (let i = 0; i < fresh && st.queue.length < 10; i += 1) {
-          const at = glyphs.length - fresh + i;
-          st.queue.push(glyphs[at] || glyphs[glyphs.length - 1] || '·');
+      if (signals.lastDoneAt && signals.lastDoneAt !== st.seenDone) {
+        st.seenDone = signals.lastDoneAt;
+        st.pass = 1;
+      }
+      if (signals.lastFailAt && signals.lastFailAt !== st.seenFail) {
+        st.seenFail = signals.lastFailAt;
+        st.flash = 1;
+        st.warn = 0.7;
+      }
+      st.pass = Math.max(0, st.pass - dt * 1.8);
+      st.flash = Math.max(0, st.flash - dt * 2.2);
+      st.warn = signals.phase === 'tools' ? Math.min(1, st.warn + dt * 3) : Math.max(0, st.warn - dt * 2.4);
+
+      const cps = Number(signals.animCps != null ? signals.animCps : signals.cps) || 0;
+      const speedTarget = signals.phase === 'waiting' ? 12 : raceSpeed(cps);
+      st.speed += (speedTarget - st.speed) * Math.min(1, dt * 2.2);
+      st.phase = (st.phase + (st.speed / 900) * dt) % 1;
+
+      const text = String(signals.text || '');
+      const glyphs = Array.from(text);
+      const total = Math.max(0, signals.reasoningChars + signals.answerChars);
+      const fresh = Math.min(12, Math.max(0, total - st.spawned));
+      if (fresh > 0 && glyphs.length > 0) {
+        const start = Math.max(0, glyphs.length - fresh);
+        for (let i = start; i < glyphs.length && st.queue.length < 8; i += 1) {
+          const ch = glyphs[i];
+          if (!ch || /\s/.test(ch)) continue;
+          st.queue.push(ch);
         }
-        st.spawned = charsTotal;
+        st.spawned = total;
       }
 
-      for (const ob of st.obs) ob.z += dt * (0.30 + st.speed / 540);
-      st.obs = st.obs.filter((ob) => ob.z < 1.04);
-
-      const laneBusy = (lane, depth) => st.obs.some((ob) => ob.lane === lane && ob.z < depth && ob.z > 0.02);
-      while (st.obs.length < 2 && st.queue.length > 0) {
-        const free = [0, 1, 2].filter((candidate) => !laneBusy(candidate, 0.66));
-        if (free.length === 0) break;
-        /* Every other obstacle aims at the lane the player is heading to, so the
-           car visibly pulls out instead of cruising in an empty lane. */
-        st.spawnCount = (st.spawnCount || 0) + 1;
-        const aimed = Math.round(st.target);
-        const lane = st.spawnCount % 2 === 0 && free.indexOf(aimed) >= 0
-          ? aimed
-          : free[Math.floor(Math.random() * free.length)];
-        st.obs.push({ lane: lane, z: 0.14, ch: st.queue.shift() });
+      for (const ob of st.obs) ob.z += dt * (0.26 + st.speed / 560);
+      st.obs = st.obs.filter((ob) => ob.z < 1.02);
+      const nearBlocks = st.obs.filter((ob) => ob.z > 0.35).length;
+      if (now - st.lastSpawn > 220 && st.queue.length > 0 && st.obs.length < 3 && nearBlocks < 2) {
+        const taken = st.obs.map((ob) => ob.lane);
+        const lane = raceFreeLane(taken, st.spawnCount + st.obs.length * 5);
+        if (lane >= 0) {
+          st.spawnCount += 1;
+          st.lastSpawn = now;
+          st.obs.push({ lane: lane, z: 0.16, ch: st.queue.shift() });
+        }
       }
 
-      const rate = 0.30 + st.speed / 540;
+      const rate = 0.26 + st.speed / 560;
       st.target = pickRaceLane(st.obs, rate, Math.round(st.target));
-      st.carVel += ((st.target - st.car) * 46 - st.carVel * 11.5) * dt;
+      st.carVel += ((st.target - st.car) * 64 - st.carVel * 13.5) * dt;
       st.car = Math.max(0, Math.min(2, st.car + st.carVel * dt));
 
-      st.rivalTarget = pickRaceLane(st.obs, rate, st.rivalTarget);
-      st.rivalVel += ((st.rivalTarget - st.rival) * 30 - st.rivalVel * 9) * dt;
+      const playerLane = Math.round(st.car);
+      let rivalTarget = pickRaceLane(st.obs, rate, Math.round(st.rivalTarget));
+      const rivalBlocked = st.obs.some((ob) => ob.lane === rivalTarget && ob.z > 0.06 && ob.z < 0.6);
+      if (rivalTarget === playerLane || rivalBlocked) {
+        const alt = [0, 1, 2].filter((lane) => lane !== playerLane && laneImpact(st.obs, rate, lane) > 0.6);
+        if (alt.length) rivalTarget = alt[Math.floor(now / 900) % alt.length];
+      }
+      st.rivalVel += ((rivalTarget - st.rival) * 40 - st.rivalVel * 11) * dt;
       st.rival = Math.max(0, Math.min(2, st.rival + st.rivalVel * dt));
-      st.rivalZ += (0.54 + Math.sin(now / 2400) * 0.04 - st.rivalZ) * Math.min(1, dt * 1.6);
+      st.rivalZ += (0.46 + Math.sin(now / 2600) * 0.012 - st.rivalZ) * Math.min(1, dt * 1.5);
 
-      const horizon = Math.max(6, Math.round(H * 0.14));
-      const bottom = H - 1;
+      const bottom = H - 2;
+      const horizon = Math.max(2, Math.round(H * 0.05));
+      const p0 = raceProject(0, W, H);
+      const p1 = raceProject(1, W, H);
       const cx = W * 0.5;
-      const edgeAt = (depth) => W * 0.055 + (W * 0.48 - W * 0.055) * Math.pow(depth, 1.5);
-      const yAt = (depth) => horizon + (bottom - horizon) * depth;
-      const laneX = (lane, depth) => cx + (lane - 1) * edgeAt(depth) * 0.58;
       const alpha = (hex, value) => {
         const raw = String(hex || '').replace('#', '');
         if (raw.length !== 6) return 'rgba(120,140,180,' + value + ')';
@@ -2090,144 +2200,231 @@ window.__ModuleLoader__.load({
 
       ctx.clearRect(0, 0, W, H);
 
-      const sky = ctx.createLinearGradient(0, 0, 0, horizon + 2);
-      sky.addColorStop(0, palette.sky);
-      sky.addColorStop(1, palette.roadFar);
+      const sky = ctx.createLinearGradient(0, 0, 0, horizon + 1);
+      sky.addColorStop(0, RACE_COLORS.sky);
+      sky.addColorStop(1, '#1b2a3a');
       ctx.fillStyle = sky;
-      ctx.fillRect(0, 0, W, horizon + 2);
-      const verge = ctx.createLinearGradient(0, horizon, 0, bottom);
-      verge.addColorStop(0, alpha(palette.roadFar, 0.18));
-      verge.addColorStop(1, alpha(palette.roadNear, 0.34));
-      ctx.fillStyle = verge;
-      ctx.fillRect(0, horizon, W, bottom - horizon);
-      ctx.fillStyle = alpha(palette.brand, 0.10);
+      ctx.fillRect(0, 0, W, horizon + 1);
+      ctx.fillStyle = alpha(RACE_COLORS.amber, 0.16 + st.pass * 0.2);
       ctx.fillRect(0, horizon, W, 1);
 
+      const verge = ctx.createLinearGradient(0, horizon, 0, bottom);
+      verge.addColorStop(0, '#101a25');
+      verge.addColorStop(0.6, '#0c141c');
+      verge.addColorStop(1, '#0e1620');
+      ctx.fillStyle = verge;
+      ctx.fillRect(0, horizon, W, bottom - horizon);
+      const haze = ctx.createLinearGradient(0, horizon, 0, bottom);
+      haze.addColorStop(0, 'rgba(120,170,220,0.10)');
+      haze.addColorStop(0.4, 'rgba(70,110,160,0.03)');
+      haze.addColorStop(1, 'rgba(70,110,160,0)');
+      ctx.fillStyle = haze;
+      ctx.fillRect(0, horizon, W, bottom - horizon);
+
       const road = new Path2D();
-      road.moveTo(cx - edgeAt(0), horizon);
-      road.lineTo(cx + edgeAt(0), horizon);
-      road.lineTo(cx + edgeAt(1), bottom);
-      road.lineTo(cx - edgeAt(1), bottom);
+      road.moveTo(cx - p0.half, p0.y);
+      road.lineTo(cx + p0.half, p0.y);
+      road.lineTo(cx + p1.half, bottom);
+      road.lineTo(cx - p1.half, bottom);
       road.closePath();
       const asphalt = ctx.createLinearGradient(0, horizon, 0, bottom);
-      asphalt.addColorStop(0, palette.roadFar);
-      asphalt.addColorStop(1, palette.roadNear);
+      asphalt.addColorStop(0, RACE_COLORS.roadFar);
+      asphalt.addColorStop(0.55, '#1c2632');
+      asphalt.addColorStop(1, RACE_COLORS.roadNear);
       ctx.fillStyle = asphalt;
       ctx.fill(road);
-      ctx.strokeStyle = alpha(palette.edge, 0.55);
-      ctx.lineWidth = 1;
-      ctx.stroke(road);
 
-      for (let i = 0; i < 9; i += 1) {
-        const t = (i / 9 + st.phase) % 1;
-        const t2 = Math.min(1, t + 0.028);
-        const x1 = edgeAt(t);
-        const x2 = edgeAt(t2);
-        const y1 = yAt(t);
-        const y2 = yAt(t2);
-        ctx.fillStyle = alpha(i % 2 === 0 ? palette.brand : palette.dash, 0.30);
+      ctx.strokeStyle = alpha(RACE_COLORS.dash, 0.42);
+      ctx.lineWidth = 1;
+      for (const side of [-1, 1]) {
         ctx.beginPath();
-        ctx.moveTo(cx - x1, y1);
-        ctx.lineTo(cx - x1 + (x2 - x1) * 0.7, y1);
-        ctx.lineTo(cx - x2 + (x2 - x1) * 0.7, y2);
-        ctx.lineTo(cx - x2, y2);
-        ctx.closePath();
-        ctx.fill();
+        ctx.moveTo(cx + side * p0.half * 0.94, p0.y);
+        ctx.lineTo(cx + side * p1.half * 0.94, bottom);
+        ctx.stroke();
+      }
+      for (let i = 0; i < 6; i += 1) {
+        const a = (i / 6 + st.phase * 0.55) % 1;
+        const pa = raceProject(a, W, H);
+        ctx.strokeStyle = alpha(RACE_COLORS.fg, 0.045);
+        ctx.lineWidth = 1;
         ctx.beginPath();
-        ctx.moveTo(cx + x1, y1);
-        ctx.lineTo(cx + x1 - (x2 - x1) * 0.7, y1);
-        ctx.lineTo(cx + x2 - (x2 - x1) * 0.7, y2);
-        ctx.lineTo(cx + x2, y2);
-        ctx.closePath();
-        ctx.fill();
+        ctx.moveTo(cx - pa.half * 0.9, pa.y);
+        ctx.lineTo(cx + pa.half * 0.9, pa.y);
+        ctx.stroke();
       }
 
-      ctx.strokeStyle = alpha(palette.dash, 0.55);
-      for (let k = 0; k < 5; k += 1) {
-        const t = (k / 5 + st.phase * 1.7) % 1;
-        const t2 = Math.min(1, t + 0.055);
-        const y1 = yAt(t);
-        const y2 = yAt(t2);
-        ctx.lineWidth = 1 + t * 1.6;
+      for (let i = 0; i < 8; i += 1) {
+        const a = (i / 8 + st.phase * 0.9) % 1;
+        const b = Math.min(1, a + 0.035);
+        const pa = raceProject(a, W, H);
+        const pb = raceProject(b, W, H);
+        const color = i % 2 === 0 ? RACE_COLORS.amber : '#5a4a2c';
         for (const side of [-1, 1]) {
-          const x1 = cx + side * edgeAt(t) * 0.30;
-          const x2 = cx + side * edgeAt(t2) * 0.30;
+          const x1 = cx + side * pa.half;
+          const x2 = cx + side * pb.half;
+          const w1 = Math.max(1, 3.2 * pa.scale);
+          const w2 = Math.max(1, 3.2 * pb.scale);
           ctx.beginPath();
-          ctx.moveTo(x1, y1);
-          ctx.lineTo(x2, y2);
+          ctx.moveTo(x1, pa.y);
+          ctx.lineTo(x1 + side * w1, pa.y);
+          ctx.lineTo(x2 + side * w2, pb.y);
+          ctx.lineTo(x2, pb.y);
+          ctx.closePath();
+          ctx.fillStyle = alpha(color, 0.82);
+          ctx.fill();
+        }
+      }
+
+      ctx.lineCap = 'round';
+      for (let k = 0; k < 7; k += 1) {
+        const a = (k / 7 + st.phase * 1.8) % 1;
+        const b = Math.min(1, a + 0.05);
+        const pa = raceProject(a, W, H);
+        const pb = raceProject(b, W, H);
+        ctx.lineWidth = Math.max(1, pa.scale * 1.8);
+        ctx.strokeStyle = alpha(RACE_COLORS.dash, 0.55);
+        for (const side of [-1, 1]) {
+          ctx.beginPath();
+          ctx.moveTo(cx + side * pa.half * 0.28, pa.y);
+          ctx.lineTo(cx + side * pb.half * 0.28, pb.y);
           ctx.stroke();
         }
       }
 
-      const drawCar = (car, lane, depth, height, bob) => {
-        if (!car) return;
-        const x = laneX(lane, depth);
-        const ground = yAt(depth);
-        const img = carArt(car);
-        const aspect = img && img.naturalWidth ? img.naturalWidth / img.naturalHeight : 1.45;
-        const width = height * aspect;
-        ctx.fillStyle = 'rgba(0,0,0,0.24)';
+      for (let i = 0; i < 5; i += 1) {
+        const a = (i / 5 + st.phase * 2.4) % 1;
+        const b = Math.min(1, a + 0.04);
+        const pa = raceProject(a, W, H);
+        const pb = raceProject(b, W, H);
+        const side = i % 2 === 0 ? -1 : 1;
+        ctx.strokeStyle = alpha(RACE_COLORS.fg, 0.10);
+        ctx.lineWidth = Math.max(0.6, pa.scale);
         ctx.beginPath();
-        ctx.ellipse(x, ground + 1, width * 0.46, Math.max(1.5, height * 0.13), 0, 0, Math.PI * 2);
+        ctx.moveTo(cx + side * pa.half * 0.78, pa.y);
+        ctx.lineTo(cx + side * pb.half * 0.78, pb.y);
+        ctx.stroke();
+      }
+
+      const paintObstacle = (ob) => {
+        const t = Math.max(0.14, Math.min(1, ob.z));
+        const size = raceObstacleSize(t);
+        const x = raceLaneX(ob.lane, t, W, H);
+        const ground = raceProject(t, W, H).y;
+        const w = size * 1.42;
+        const bh = size * 0.64;
+        const lift = Math.max(1, size * 0.26);
+        const topY = ground - bh;
+        ctx.globalAlpha = Math.min(1, 0.4 + t * 1.3);
+        ctx.fillStyle = 'rgba(0,0,0,0.42)';
+        ctx.beginPath();
+        ctx.ellipse(x, ground + 0.5, w * 0.56, Math.max(1, size * 0.14), 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(x - w / 2, topY);
+        ctx.lineTo(x - w / 2 + 2, topY - lift);
+        ctx.lineTo(x - w / 2 + 2, ground - lift);
+        ctx.lineTo(x - w / 2, ground);
+        ctx.closePath();
+        ctx.fillStyle = '#0d141b';
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(x - w / 2, topY);
+        ctx.lineTo(x - w / 2 + 2, topY - lift);
+        ctx.lineTo(x + w / 2 + 2, topY - lift);
+        ctx.lineTo(x + w / 2, topY);
+        ctx.closePath();
+        ctx.fillStyle = '#1b242e';
+        ctx.fill();
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(x - w / 2, topY, w, bh, 1.5);
+        else ctx.rect(x - w / 2, topY, w, bh);
+        ctx.fillStyle = '#0b1119';
+        ctx.fill();
+        ctx.fillStyle = alpha(RACE_COLORS.amber, 0.9);
+        ctx.fillRect(x - w / 2, topY, w, 1.2);
+        const stripe = Math.max(2, w / 6);
+        for (let k = 0; k < 6; k += 1) {
+          if (k % 2 === 1) continue;
+          ctx.fillStyle = alpha(RACE_COLORS.amber, 0.7);
+          ctx.fillRect(x - w / 2 + k * stripe, ground - 2.6, stripe, 2.2);
+        }
+        ctx.fillStyle = alpha(RACE_COLORS.amber, 0.08);
+        ctx.beginPath();
+        ctx.ellipse(x, ground + 1, w * 0.7, size * 0.22, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffe9c7';
+        ctx.font = '600 ' + Math.max(6.5, size * 0.56).toFixed(1) + 'px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(ob.ch, x, topY + bh * 0.58);
+        ctx.globalAlpha = 1;
+      };
+
+      const drawCar = (car, lane, z, width, bob) => {
+        if (!car) return;
+        const rect = raceCarRect(lane, z, W, H, width);
+        const img = carArt(car);
+        const ground = rect.ground;
+        ctx.fillStyle = 'rgba(0,0,0,0.32)';
+        ctx.beginPath();
+        ctx.ellipse(rect.x, ground + 0.5, rect.width * 0.48, Math.max(1.2, rect.width * 0.1), 0, 0, Math.PI * 2);
         ctx.fill();
         if (img && img.complete && img.naturalWidth) {
-          ctx.drawImage(img, x - width / 2, ground - height + bob, width, height);
+          const aspect = img.naturalWidth / img.naturalHeight;
+          const ih = rect.width / aspect;
+          ctx.drawImage(img, rect.x - rect.width / 2, ground - ih + bob, rect.width, ih);
         } else {
-          ctx.fillStyle = alpha(palette.brand, 0.9);
-          ctx.fillRect(x - width / 2, ground - height + bob, width, height);
+          ctx.fillStyle = RACE_COLORS.brand;
+          ctx.fillRect(rect.x - rect.width / 2, rect.top + bob, rect.width, rect.height);
         }
       };
 
-      for (let i = 0; i < 7; i += 1) {
-        const t = (i / 7 + st.phase * 2.3) % 1;
-        const t2 = Math.min(1, t + 0.035);
-        const side = i % 2 === 0 ? -1 : 1;
-        const x1 = cx + side * edgeAt(t) * 0.80;
-        const x2 = cx + side * edgeAt(t2) * 0.80;
-        ctx.strokeStyle = alpha(palette.fg, 0.10);
-        ctx.lineWidth = 1 + t * 1.4;
-        ctx.beginPath();
-        ctx.moveTo(x1, yAt(t));
-        ctx.lineTo(x2, yAt(t2));
-        ctx.stroke();
-      }
-
-      const sorted = st.obs.slice().sort((a, b) => a.z - b.z);
-      for (const ob of sorted) {
-        const t = Math.max(0.14, Math.min(1, ob.z));
-        const size = 4 + t * 7;
-        const x = laneX(ob.lane, t);
-        const ground = yAt(t);
-        ctx.globalAlpha = Math.min(1, 0.3 + t * 1.5);
-        ctx.fillStyle = 'rgba(0,0,0,0.20)';
-        ctx.beginPath();
-        ctx.ellipse(x, ground + 1, size * 0.72, size * 0.16, 0, 0, Math.PI * 2);
-        ctx.fill();
-        const left = x - size * 0.72;
-        const top = ground - size * 1.55;
-        ctx.beginPath();
-        if (ctx.roundRect) {
-          ctx.roundRect(left, top, size * 1.44, size * 1.44, 2);
-        } else {
-          ctx.rect(left, top, size * 1.44, size * 1.44);
-        }
-        ctx.fillStyle = alpha(palette.brand, 0.16);
-        ctx.fill();
-        ctx.strokeStyle = alpha(palette.brand, 0.50);
-        ctx.lineWidth = 1;
-        ctx.stroke();
-        ctx.fillStyle = palette.fg;
-        ctx.font = '600 ' + Math.max(7, size * 0.78).toFixed(1) + 'px ui-monospace, SFMono-Regular, Menlo, monospace';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(ob.ch, x, top + size * 0.74);
-        ctx.globalAlpha = 1;
-      }
-
       const pair = cars && cars.length >= 2 ? cars : RACE_CARS;
-      const bob = Math.sin(now / 130) > 0 ? 0 : 1;
-      drawCar(pair[1], st.rival, st.rivalZ, 10 + st.rivalZ * 5, bob);
-      drawCar(pair[0], st.car, 0.995, 27, bob);
+      const bob = reduced ? 0 : (Math.sin(now / 120) > 0 ? 0 : 1);
+      const ordered = st.obs.slice().sort((a, b) => a.z - b.z);
+      for (const ob of ordered) {
+        if (ob.z < st.rivalZ) paintObstacle(ob);
+      }
+      drawCar(pair[1], st.rival, st.rivalZ, 26, bob);
+      for (const ob of ordered) {
+        if (ob.z >= st.rivalZ) paintObstacle(ob);
+      }
+      drawCar(pair[0], st.car, 0.992, 44, bob);
+
+      const cpsShown = Number(signals.cpsShown != null ? signals.cpsShown : signals.cps) || 0;
+      const warm = signals.phase === 'answer';
+      const pillW = 68;
+      const pillH = 15;
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(6, H - pillH - 3, pillW, pillH, 3);
+      else ctx.rect(6, H - pillH - 3, pillW, pillH);
+      ctx.fillStyle = 'rgba(5,9,14,0.78)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(143,160,184,0.22)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      const idle = cpsShown < 0.1;
+      ctx.fillStyle = idle ? 'rgba(147,167,192,0.7)' : (warm ? RACE_COLORS.amber : RACE_COLORS.dim);
+      ctx.font = '600 8.5px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillText(idle ? 'idle' : cpsShown.toFixed(1) + ' cps', 11, H - pillH + 5);
+      ctx.fillStyle = 'rgba(143,160,184,0.34)';
+      ctx.fillRect(11, H - 7, 56, 2.5);
+      ctx.fillStyle = warm ? '#ffd08a' : '#7fc4ff';
+      ctx.fillRect(11, H - 7, 56 * Math.min(1, cpsShown / 60), 2.5);
+
+      if (st.warn > 0.01) {
+        const warning = ctx.createLinearGradient(0, bottom - 14, 0, bottom);
+        warning.addColorStop(0, 'rgba(255,180,84,0)');
+        warning.addColorStop(1, alpha(RACE_COLORS.amber, 0.22 * st.warn));
+        ctx.fillStyle = warning;
+        ctx.fillRect(cx - p1.half, bottom - 14, p1.half * 2, 14);
+      }
+      if (st.flash > 0.01) {
+        ctx.fillStyle = alpha(RACE_COLORS.red, 0.18 * st.flash);
+        ctx.fillRect(0, 0, W, H);
+      }
     }
 
     /* ==== aurora & matrix visuals ==== */
@@ -3040,58 +3237,9 @@ window.__ModuleLoader__.load({
       const pair = React.useMemo(() => pickCars(), [signals.turn]);
       const pairRef = React.useRef(pair);
       pairRef.current = pair;
-      const avgLabel = t('gauge.avg');
-      React.useEffect(() => {
-        const canvas = canvasRef.current;
-        if (!canvas) return undefined;
-        let frame = 0;
-        const palette = {
-          brand: '#4b8bff', dim: '#8a8f9d', fg: '#1f2430',
-          line: '#d9dee7', surface: '#ffffff',
-          road: '#eef1f4', roadFar: '#f3f6f9', roadNear: '#e6eaef',
-          dash: '#a9b5c4', edge: '#93a1b2', sky: '#f7f8fa', dark: false
-        };
-        let colorsAt = 0;
-        const readColors = () => {
-          try {
-            const styles = window.getComputedStyle(canvas.parentElement);
-            palette.brand = styles.getPropertyValue('--tv-brand').trim() || palette.brand;
-            palette.dim = styles.getPropertyValue('--tv-dim').trim() || palette.dim;
-            palette.fg = styles.getPropertyValue('--tv-fg').trim() || palette.fg;
-            palette.line = styles.getPropertyValue('--tv-line').trim() || palette.line;
-            palette.surface = styles.getPropertyValue('--tv-surface').trim() || palette.surface;
-            const root = canvas.closest('.tv-root');
-            palette.dark = !!root && root.getAttribute('data-theme') === 'dark';
-            palette.road = palette.dark ? '#1b2129' : '#eef1f4';
-            palette.roadFar = palette.dark ? '#1a212b' : '#f3f6f9';
-            palette.roadNear = palette.dark ? '#2c3542' : '#e5e9ee';
-            palette.dash = palette.dark ? '#5d6a7e' : '#a9b5c4';
-            palette.edge = palette.dark ? '#6a778c' : '#93a1b2';
-            palette.sky = palette.dark ? '#0d1116' : '#f7f8fa';
-          } catch (error) {
-            /* 读不到主题变量时用默认蓝/灰。 */
-          }
-        };
-        readColors();
-        const loop = () => {
-          const current = liveRef.current;
-          if (current && canvas.isConnected) {
-            const now = Date.now();
-            if (now - colorsAt > 1000) {
-              colorsAt = now;
-              readColors();
-            }
-            drawRace(
-              canvas, current.text, current.cps,
-              current.reasoningChars + current.answerChars,
-              palette, avgLabel, pairRef.current, current.turn
-            );
-          }
-          frame = window.requestAnimationFrame(loop);
-        };
-        frame = window.requestAnimationFrame(loop);
-        return () => window.cancelAnimationFrame(frame);
-      }, [avgLabel]);
+      useCanvasLoop(canvasRef, liveRef, function (canvas, current) {
+        drawRace(canvas, current, pairRef.current);
+      });
       const text = signals.text || '';
       const leadCut = text.length > 150;
       const shown = leadCut ? text.slice(text.length - 150) : text;
@@ -3109,6 +3257,7 @@ window.__ModuleLoader__.load({
         h(
           'div',
           { className: 'tv-race-read' },
+          h('span', { className: 'tv-race-tag' }, t('race.read')),
           text === ''
             ? h('span', { className: 'tv-race-hint' }, signals.hint)
             : h('p', { className: 'tv-race-line' }, leadCut ? '…' : '', rest, h('span', { className: 'tv-fresh' }, fresh))
@@ -4289,6 +4438,12 @@ window.__ModuleLoader__.load({
         toolDuration: toolDuration,
         glyphPool: glyphPool,
         laneImpact: laneImpact,
+        raceProject: raceProject,
+        raceLaneX: raceLaneX,
+        raceObstacleSize: raceObstacleSize,
+        raceSpeed: raceSpeed,
+        raceCarRect: raceCarRect,
+        raceFreeLane: raceFreeLane,
         pickRaceLane: pickRaceLane,
         auroraPalette: auroraPalette,
         matrixEnergy: matrixEnergy,

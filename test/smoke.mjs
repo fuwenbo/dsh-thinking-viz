@@ -752,3 +752,104 @@ test('CPS 异常样本不直接进入展示值，动画值单独限幅', () => {
   assert.ok(Math.abs(api.animationCps(0, 300, 1) - 45) < 1e-9);
   assert.ok(api.animationCps(0, 30, 0.02) < 30);
 });
+
+/* ==== VISUAL-02: racing projection & bounds ==== */
+
+test('raceProject 地平线/底部固定且随 z 单调展开', () => {
+  const w = 456;
+  const h = 64;
+  const far = api.raceProject(0, w, h);
+  const mid = api.raceProject(0.5, w, h);
+  const near = api.raceProject(1, w, h);
+  assert.equal(far.y, Math.max(2, Math.round(h * 0.05)));
+  assert.equal(Math.round(near.y), h - 2);
+  assert.ok(mid.y > far.y && near.y > mid.y);
+  assert.ok(mid.half > far.half && near.half > mid.half);
+  assert.equal(Math.round(far.half), Math.round(w * 0.115));
+  assert.equal(Math.round(near.half), Math.round(w * 0.455));
+});
+
+test('raceProject 在不同 Canvas 宽度下等比缩放', () => {
+  const a = api.raceProject(0.6, 300, 56);
+  const b = api.raceProject(0.6, 600, 112);
+  assert.ok(Math.abs(b.half / a.half - 2) < 1e-9);
+  assert.ok(b.y > a.y * 1.9 && b.y < a.y * 2.1);
+});
+
+test('raceLaneX 三车道等距且以中心对称', () => {
+  const w = 500;
+  const h = 64;
+  const left = api.raceLaneX(0, 0.5, w, h);
+  const center = api.raceLaneX(1, 0.5, w, h);
+  const right = api.raceLaneX(2, 0.5, w, h);
+  assert.equal(center, w / 2);
+  assert.ok(left < center && center < right);
+  assert.ok(Math.abs(center - left - (right - center)) < 1e-9);
+  assert.ok(right - left < api.raceProject(0.5, w, h).half * 2);
+});
+
+test('raceObstacleSize 随 z 连续放大且落在 8–20px', () => {
+  assert.equal(api.raceObstacleSize(0), 8);
+  assert.equal(api.raceObstacleSize(1), 20);
+  let last = 0;
+  for (let z = 0; z <= 1; z += 0.1) {
+    const size = api.raceObstacleSize(z);
+    assert.ok(size >= last - 1e-9);
+    last = size;
+  }
+});
+
+test('raceSpeed 随 cps 增长并封顶 176', () => {
+  assert.ok(api.raceSpeed(0) < api.raceSpeed(15));
+  assert.ok(api.raceSpeed(15) < api.raceSpeed(45));
+  assert.equal(api.raceSpeed(45), 170);
+  assert.equal(api.raceSpeed(999), 176);
+  assert.equal(api.raceSpeed(-4), 26);
+});
+
+test('raceCarRect 始终在路面内且保持 110:87 比例', () => {
+  for (const w of [389, 456, 576]) {
+    for (const lane of [0, 1, 2]) {
+      for (const z of [0.16, 0.5, 0.992]) {
+        const rect = api.raceCarRect(lane, z, w, 64, 44);
+        const road = api.raceProject(z, w, 64);
+        const cx = w / 2;
+        assert.ok(rect.left >= cx - road.half - 0.5, JSON.stringify({ w, lane, z }));
+        assert.ok(rect.right <= cx + road.half + 0.5, JSON.stringify({ w, lane, z }));
+        assert.ok(Math.abs(rect.width / rect.height - 110 / 87) < 0.02);
+        assert.equal(rect.bottom, rect.ground);
+      }
+    }
+  }
+});
+
+test('玩家车与对手车分处不同车道时不会重叠', () => {
+  const player = api.raceCarRect(1, 0.992, 456, 64, 44);
+  const rival = api.raceCarRect(0, 0.4, 456, 64, 26);
+  assert.ok(rival.right < player.left, JSON.stringify({ player, rival }));
+});
+
+test('raceFreeLane 返回空车道，占满时返回 -1', () => {
+  assert.equal(api.raceFreeLane([0, 2], 0), 1);
+  assert.ok([0, 2].includes(api.raceFreeLane([1], 5)));
+  assert.equal(api.raceFreeLane([0, 1, 2], 0), -1);
+  const pick = api.raceFreeLane([], 3);
+  assert.ok(pick >= 0 && pick <= 2);
+});
+
+test('pickRaceLane 在 1.5s 级别提前变道，极远障碍保持车道', () => {
+  const rate = 0.5;
+  assert.equal(api.pickRaceLane([{ lane: 1, z: 0.19 }], rate, 1), 1);
+  assert.notEqual(api.pickRaceLane([{ lane: 1, z: 0.3 }], rate, 1), 1);
+});
+
+test('drawRace 使用统一投影、障碍上限与 reduced-motion', () => {
+  const from = SOURCE.indexOf('function drawRace(');
+  const to = SOURCE.indexOf('function drawMatrixRain(');
+  assert.ok(from > 0 && to > from);
+  const body = SOURCE.slice(from, to);
+  assert.match(body, /raceProject\(/);
+  assert.match(body, /raceObstacleSize\(/);
+  assert.match(body, /prefersReduced\(\)/);
+  assert.match(body, /st\.obs\.length < 3/);
+});

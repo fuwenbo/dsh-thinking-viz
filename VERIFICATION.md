@@ -1,7 +1,7 @@
 # 工作活动层验证报告
 
 日期：2026-11-26
-版本：0.8.2
+版本：0.8.3
 环境：macOS 26（Darwin），DSH Desktop `0.2.2-rc.5`，profile `desktop`，插件按 `link:` 安装。
 
 ## 结论摘要
@@ -9,7 +9,7 @@
 | 项目 | 状态 |
 | --- | --- |
 | DSH 数据字段是否真实存在 | **已核对源码**（下表逐项） |
-| 分类与摘要的纯逻辑 | **自动化测试通过**（55 项） |
+| 分类与摘要的纯逻辑 | **自动化测试通过**（65 项） |
 | 语法与注册 | **通过**（`node --check`、注册测试） |
 | 版式与固定高度 | **预览工装通过**（假数据，仅版式） |
 | 真实会话中的读取与识别 | **未完成**：GUI 需要登录窗口，macOS 屏幕录制权限未授予，窗口捕获全黑；没有绕过认证 |
@@ -151,3 +151,22 @@ node --test test/smoke.mjs    # 45/45 通过
 - 装饰雨在静态截图中几乎是背景纹理，主要靠运动感知；若希望更明显的「雨幕」，需要再单独调参。
 - 右侧命令列在 680–740px 之间隐藏，属于设计阈值；没有做 740px 附近的逐像素回归。
 
+
+## 九、ITERATION VISUAL-02（Racing 街机追尾）
+
+### 已执行
+
+- 分支与基线：项目此前无 Git，本轮 `git init` 并提交基线 `a817648`（`snapshot before VISUAL-02 racing rework`），在 `visual-02-racing` 分支开发；`.gitignore` 排除 `node_modules/`、`preview/bundle.js`、`preview/out/`。
+- 统一投影：新增 `raceProject(z,w,h)`、`raceLaneX`、`raceObstacleSize`、`raceSpeed`、`raceCarRect`、`raceFreeLane` 六个纯函数；`drawRace` 与后续绘制全部使用同一套坐标，不再写死分辨率。
+- 重写 `drawRace(canvas, signals, cars)`：60/40 分栏；玩家 44px、对手 26px；真实文本增量 → 三车道路障（阴影/侧面/顶面/警示条/字符），每车道最多一块、同屏 3 块、近处最多 2 块；ETA 提前 1.55s 变道，弹簧 64/13.5；30fps 节流、页面隐藏跳过、reduced-motion 静止；工具开始琥珀警示、完成通过脉冲、失败红闪、等待降速。
+- 右侧真实思考区：深色渐变、14px 分隔渐隐、「真实思考」标签、底部两行、末 12 字暖金；窄屏按比例缩放。
+- HUD：真实 `cpsShown` + 速度条；无数据时 `idle`；`animCps` 与展示值分离。
+- 测试：`node --check client.js` 通过；`node --test test/smoke.mjs` **65/65**。新增 10 项：project 地平线与底部、宽度缩放、三车道对称、障碍尺寸连续、速度封顶、车辆不越界与 110:87、玩家/对手不重叠、空闲车道、1.55s 提前变道、统一投影/障碍上限/reduced-motion。
+- 预览（假数据，仅版式）：`preview/out/race-920.png`、`race-800.png`、`race-680.png`、`race-tools.png`、`race-waiting.png`；面板高度恒 120。
+- 公共布局依赖：`conversation.input.dock`（composer 上方）、`--dsh-composer-*` 宽度变量、`.tv-body` 64px、`.tv-rail` 22px；`.tv-race` 以 `height:64px; margin-bottom:-8px` 填满 body 到 rail。
+
+### 未完成 / 限制
+
+- 真实 DSH 会话截图未完成：需要重启装配 0.8.3 的 client bundle，并在已登录窗口跑连续输出、多工具、等待三种场景；本报告不声称已在真实会话验证。
+- 路障仍是简化 3D 立方体，近看辨识度足够但不属于精细像素美术；对手车的避障决策是动画行为，不代表真实赛车操作。
+- `prefers-reduced-motion` 的验证目前是源码断言 + 静止截图，未做逐帧回归。
