@@ -2,6 +2,19 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8" />
+<script>
+  (function () {
+    var panel = new URLSearchParams(location.search).get("panel");
+    if (!panel) return;
+    var n = Math.max(360, Math.min(1200, Number(panel) || 0));
+    if (!n) return;
+    document.documentElement.style.setProperty("--dsh-composer-card-max-width", n + "px");
+    document.addEventListener("DOMContentLoaded", function () {
+      var stage = document.querySelector(".stage");
+      if (stage) stage.style.width = "min(" + n + "px, calc(100vw - 32px))";
+    });
+  })();
+</script>
 <title>dsh-thinking-viz · design preview</title>
 <style>
   :root {

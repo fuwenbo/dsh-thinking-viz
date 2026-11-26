@@ -5,7 +5,11 @@ const outDir = fileURLToPath(new URL('./out/', import.meta.url));
 const base = new URL('./harness.html', import.meta.url).href;
 
 const shots = [
-  { name: 'aurora-thinking', query: 'scene=thinking&skin=aurora&theme=light&wait=1600' },
+  { name: 'aurora-thinking', query: 'scene=thinking&skin=aurora&theme=light&wait=1600&panel=920&width=1000' },
+  { name: 'aurora-920', query: 'scene=thinking&skin=aurora&theme=dark&wait=1600&panel=920&width=1000' },
+  { name: 'aurora-800', query: 'scene=thinking&skin=aurora&theme=dark&wait=1600&panel=800&width=900' },
+  { name: 'aurora-680', query: 'scene=thinking&skin=aurora&theme=dark&wait=1600&panel=680&width=800' },
+  { name: 'aurora-waiting', query: 'scene=waiting&skin=aurora&theme=light&wait=1800&panel=920&width=1000' },
   { name: 'aurora-dark', query: 'scene=thinking&skin=aurora&theme=dark&wait=1600' },
   { name: 'aurora-tools', query: 'scene=tools&skin=aurora&theme=light&wait=2600' },
   { name: 'matrix', query: 'scene=thinking&skin=matrix&theme=dark&wait=1600' },

@@ -673,14 +673,38 @@ window.__ModuleLoader__.load({
 .tv-tool-more { flex: none; padding-left: 2px; }
 .tv-rail-none { overflow: hidden; color: var(--tv-dim); opacity: 0.6; text-overflow: ellipsis; }
 
-/* ---------- aurora ---------- */
+/* ---------- aurora: sky curtain (VISUAL-03) ---------- */
+.tv-root[data-skin='aurora'] {
+  --tv-aurora-text-top: #8497bd;
+  --tv-aurora-text-bottom: #eef4ff;
+  --tv-aurora-fresh: #a9dcff;
+  --tv-aurora-line: rgba(150, 180, 255, 0.10);
+  --tv-aurora-side: rgba(6, 10, 24, 0.55);
+  --tv-aurora-scrim: rgba(4, 8, 18, 0.72);
+  --tv-aurora-scrim-mid: rgba(4, 8, 18, 0.30);
+}
+.tv-root[data-theme='light'][data-skin='aurora'] {
+  --tv-aurora-text-top: #46597c;
+  --tv-aurora-text-bottom: #0d1830;
+  --tv-aurora-fresh: #0f56c8;
+  --tv-aurora-line: rgba(56, 78, 116, 0.14);
+  --tv-aurora-side: rgba(232, 242, 255, 0.5);
+  --tv-aurora-scrim: rgba(226, 237, 253, 0.34);
+  --tv-aurora-scrim-mid: rgba(226, 237, 253, 0.10);
+}
+.tv-root[data-skin='aurora'] .tv-body { padding: 0; }
 .tv-aurora {
   position: relative;
+  box-sizing: border-box;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 190px;
-  gap: 16px;
+  grid-template-columns: minmax(0, 68%) 150px;
+  justify-content: space-between;
+  gap: 0;
+  height: 64px;
+  margin: 0;
+  padding: 0 14px 5px 14px;
   overflow: hidden;
-  border-radius: 8px;
+  background: #060a18;
 }
 .tv-aurora-bg {
   position: absolute;
@@ -690,108 +714,83 @@ window.__ModuleLoader__.load({
   height: 100%;
   pointer-events: none;
 }
+.tv-aurora-shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, var(--tv-aurora-scrim) 0%, var(--tv-aurora-scrim-mid) 38%, transparent 68%),
+    linear-gradient(0deg, var(--tv-aurora-scrim-mid) 0%, transparent 58%);
+}
 .tv-aurora > .tv-thought,
 .tv-aurora > .tv-side {
   position: relative;
   z-index: 1;
 }
-.tv-thought {
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  height: 56px;
-  overflow: hidden;
-  -webkit-mask-image: linear-gradient(180deg, transparent 0, transparent 8%, #000 52%, #000 100%);
-  mask-image: linear-gradient(180deg, transparent 0, transparent 8%, #000 52%, #000 100%);
+.tv-aurora .tv-thought {
+  align-self: end;
+  height: 37px;
+  padding: 0 12px 1px 0;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 22%, #000 100%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 22%, #000 100%);
 }
-.tv-text {
+.tv-aurora .tv-text {
   margin: 0;
-  color: var(--tv-dim);
-  font-size: 12px;
-  line-height: 18px;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-.tv-fresh { color: var(--tv-brand); }
-.tv-caret {
-  display: inline-block;
-  width: 5px;
-  height: 11px;
-  margin-left: 2px;
-  border-radius: 1px;
-  background: var(--tv-brand);
-  vertical-align: -1px;
-  animation: tv-blink 1s steps(1) infinite;
-}
-.tv-caret[data-idle='1'] { opacity: 0.28; animation: none; }
-.tv-hint {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  height: 64px;
-  color: var(--tv-dim);
+  color: transparent;
+  background: linear-gradient(180deg, var(--tv-aurora-text-top) 0%, var(--tv-aurora-text-bottom) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
   font-size: 12px;
   line-height: 18px;
 }
-.tv-dots { display: inline-flex; gap: 3px; }
-.tv-dots i {
-  width: 3px;
-  height: 3px;
-  border-radius: 50%;
-  background: var(--tv-brand);
-  opacity: 0.35;
-  animation: tv-dot 1.2s ease-in-out infinite;
+.tv-aurora .tv-fresh {
+  color: var(--tv-aurora-fresh);
+  -webkit-text-fill-color: var(--tv-aurora-fresh);
 }
-.tv-dots i:nth-child(2) { animation-delay: 0.18s; }
-.tv-dots i:nth-child(3) { animation-delay: 0.36s; }
-.tv-side {
+.tv-aurora .tv-caret { background: var(--tv-aurora-fresh); }
+.tv-aurora .tv-hint { height: 37px; }
+.tv-aurora .tv-side {
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  gap: 10px;
+  gap: 7px;
   min-width: 0;
+  padding: 0 0 1px 12px;
+  border-left: 1px solid var(--tv-aurora-line);
+  background: linear-gradient(90deg, transparent 0%, var(--tv-aurora-side) 38%);
 }
-.tv-wave {
+.tv-aurora .tv-wave {
   display: flex;
   align-items: flex-end;
-  gap: 2px;
-  height: 28px;
+  gap: 3px;
+  height: 16px;
 }
-.tv-bar {
+.tv-aurora .tv-bar {
   flex: 1 1 0;
   min-width: 0;
   min-height: 2px;
   border-radius: 1px;
-  background: var(--tv-brand);
-  opacity: 0.3;
+  background: var(--tv-aurora-fresh);
+  opacity: 0.28;
   transition: height 240ms ease-out, opacity 240ms ease-out;
 }
-.tv-bar[data-zero='1'] { opacity: 0.1; }
-.tv-bar[data-hot='1'] { opacity: 0.85; }
-.tv-stages {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+.tv-aurora .tv-bar[data-zero='1'] { opacity: 0.08; }
+.tv-aurora .tv-bar[data-hot='1'] { opacity: 0.82; }
+.tv-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
   overflow: hidden;
   color: var(--tv-dim);
-  font-size: 10.5px;
-  line-height: 16px;
+  font-size: 9px;
+  line-height: 12px;
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
-.tv-stage { display: inline-flex; align-items: center; gap: 4px; min-width: 0; }
-.tv-stage b {
-  width: 4px;
-  height: 4px;
-  flex: none;
-  border-radius: 50%;
-  background: var(--tv-line);
-}
-.tv-stage[data-on='1'] { color: var(--tv-fg); }
-.tv-stage[data-on='1'] b {
-  background: var(--tv-brand);
-  box-shadow: 0 0 6px var(--tv-brand);
-}
-.tv-stage span { overflow: hidden; text-overflow: ellipsis; }
+.tv-stat { display: flex; flex-direction: column; align-items: flex-start; gap: 0; min-width: 0; }
+.tv-stat b { color: var(--tv-fg); font-size: 10px; font-weight: 600; line-height: 11px; }
+.tv-stat i { font-style: normal; font-size: 8px; line-height: 9px; opacity: 0.6; }
 
 /* ---------- matrix: terminal corridor ---------- */
 .tv-root[data-skin='matrix'] .tv-body { padding-bottom: 0; }
@@ -1251,6 +1250,10 @@ window.__ModuleLoader__.load({
   .tv-root, .tv-orb i, .tv-live b, .tv-caret, .tv-dots i, .tv-tool[data-state='running'] b, .tv-act[data-state='running'] b, .tv-term-cursor, .tv-cmd-row[data-state='running'] i {
     animation: none;
   }
+}
+@container (max-width: 700px) {
+  .tv-aurora { grid-template-columns: minmax(0, 1fr); }
+  .tv-aurora .tv-side { display: none; }
 }
 @container (max-width: 620px) {
   .tv-aurora { grid-template-columns: minmax(0, 1fr); }
@@ -2430,10 +2433,10 @@ window.__ModuleLoader__.load({
     /* ==== aurora & matrix visuals ==== */
 
     const AURORA_PHASES = {
-      waiting: { a: '#233a7a', b: '#3d5a9e', glow: '#4b6fc4' },
-      thinking: { a: '#5a6bff', b: '#a45cff', glow: '#8a6bff' },
+      waiting: { a: '#233a7a', b: '#2c6f8f', glow: '#4b6fc4' },
+      thinking: { a: '#4f7dff', b: '#38d6c8', glow: '#7a6bff' },
       tools: { a: '#1fd6b8', b: '#57e0a2', glow: '#2ee6c8' },
-      answer: { a: '#ffb45a', b: '#ffd484', glow: '#ffc46b' }
+      answer: { a: '#ffb45a', b: '#ff8f6b', glow: '#ffc46b' }
     };
 
     function auroraPalette(phase) {
@@ -2521,213 +2524,439 @@ window.__ModuleLoader__.load({
       return ch;
     }
 
+    /* ==== aurora: sky curtain (VISUAL-03) ==== */
+
+    const AURORA_LAYERS = [
+      { id: 'main', x: 0.36, w: 0.64, tilt: -0.13, amp: 5.5, drift: 0.055, alpha: 1.0, color: 'a', edges: 4, tall: 1.9 },
+      { id: 'mid', x: 0.68, w: 0.52, tilt: -0.24, amp: 8.0, drift: -0.041, alpha: 0.66, color: 'b', edges: 3, tall: 1.7 },
+      { id: 'far', x: 0.14, w: 0.46, tilt: -0.05, amp: 11.0, drift: 0.030, alpha: 0.38, color: 'glow', edges: 2, tall: 1.5 }
+    ];
+
+    function auroraLayerSpecs(theme) {
+      const light = theme === 'light';
+      return AURORA_LAYERS.map(function (layer) {
+        return {
+          id: layer.id,
+          x: layer.x + (light ? 0.02 : 0),
+          w: layer.w,
+          tilt: layer.tilt,
+          amp: layer.amp,
+          drift: layer.drift,
+          alpha: layer.alpha * (light ? 0.82 : 1),
+          color: layer.color,
+          edges: layer.edges,
+          tall: layer.tall
+        };
+      });
+    }
+
+    function auroraDpr(dpr) {
+      const n = Number(dpr) || 1;
+      return Math.min(2, Math.max(1, n));
+    }
+
+    function auroraBg(theme) {
+      if (theme === 'light') {
+        return {
+          top: '#e5eefc',
+          bottom: '#c9daf3',
+          star: 'rgba(70, 94, 138, ',
+          line: 'rgba(56, 78, 116, 0.12)',
+          textTop: '#66758f',
+          textBottom: '#16203a',
+          fresh: '#2f6fa8',
+          scrim: 'rgba(250, 252, 255, 0.64)'
+        };
+      }
+      return {
+        top: '#060a18',
+        bottom: '#0a1024',
+        star: 'rgba(207, 224, 255, ',
+        line: 'rgba(150, 180, 255, 0.10)',
+        textTop: '#8497bd',
+        textBottom: '#eef4ff',
+        fresh: '#a9dcff',
+        scrim: 'rgba(4, 8, 18, 0.66)'
+      };
+    }
+
+    /* 光幕在思考/等工具时也保持低能量，不把 CPS=0 误判成「已经结束」。 */
+    function auroraEnergy(cps, phase) {
+      const e = matrixEnergy(cps);
+      if (phase === 'waiting') return 0.05 + e * 0.16;
+      if (phase === 'tools') return 0.22 + e * 0.50;
+      if (phase === 'answer') return 0.30 + e * 0.62;
+      if (phase === 'thinking') return 0.14 + e * 0.66;
+      return 0.12 + e * 0.60;
+    }
+
+    function auroraEventMix(signals, now) {
+      const s = signals || {};
+      const fade = function (at, duration) {
+        const start = Number(at) || 0;
+        if (!start) return 0;
+        const age = now - start;
+        if (age < 0 || age >= duration) return 0;
+        const p = age / duration;
+        return Math.sin(Math.PI * p) * (1 - p * 0.45);
+      };
+      return {
+        step: fade(s.stepAt, 1600),
+        start: fade(s.lastStartAt, 700),
+        done: fade(s.lastDoneAt, 800),
+        fail: fade(s.lastFailAt, 620),
+        warm: s.phase === 'answer' ? 1 : 0,
+        waiting: s.phase === 'waiting' ? 1 : 0
+      };
+    }
+
+    function auroraBars(wave, count) {
+      const n = Math.max(1, count || 12);
+      const src = Array.isArray(wave) ? wave : [];
+      const out = [];
+      if (src.length === 0) {
+        for (let i = 0; i < n; i += 1) out.push(0);
+        return out;
+      }
+      for (let i = 0; i < n; i += 1) {
+        const from = Math.floor(i * src.length / n);
+        const to = Math.max(from + 1, Math.floor((i + 1) * src.length / n));
+        let sum = 0;
+        let seen = 0;
+        for (let j = from; j < to && j < src.length; j += 1) {
+          sum += Number(src[j]) || 0;
+          seen += 1;
+        }
+        out.push(seen ? sum / seen : 0);
+      }
+      return out;
+    }
+
+    function auroraTextWindow(text, max) {
+      const chars = Array.from(String(text || ''));
+      const cap = Math.max(1, max || 360);
+      const cut = chars.length > cap;
+      return {
+        body: cut ? chars.slice(chars.length - cap).join('') : chars.join(''),
+        leadCut: cut,
+        chars: chars.length
+      };
+    }
+
+    function auroraCacheKey(width, height, dpr, theme) {
+      return [Math.round(width), Math.round(height), auroraDpr(dpr).toFixed(2), theme].join('|');
+    }
+
+    function auroraRandom(seedText) {
+      let seed = 0;
+      for (let i = 0; i < seedText.length; i += 1) seed = (seed * 31 + seedText.charCodeAt(i)) >>> 0;
+      return function () {
+        seed = (seed + 0x6d2b79f5) >>> 0;
+        let t = seed;
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    /* 光幕形状一次性画进离屏 canvas：柔边、竖向条纹、亮边都在预渲染里完成，
+       每帧只做一次 tint + 位移，避免在 30fps 主循环里跑 blur/filter。 */
+    function buildAuroraCurtain(layer, width, height, dpr, theme) {
+      const tw = Math.max(48, Math.round(width * layer.w));
+      const th = Math.max(60, Math.round(height * layer.tall));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(tw * dpr));
+      canvas.height = Math.max(1, Math.round(th * dpr));
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return { canvas: canvas, w: tw, h: th };
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const rand = auroraRandom(layer.id + '|' + theme);
+      const light = theme === 'light';
+
+      /* 横向包络：中间厚、两侧薄，让光幕有「一块」的面积，而不是一片等宽竖线。 */
+      const envelope = ctx.createLinearGradient(0, 0, tw, 0);
+      envelope.addColorStop(0, 'rgba(255,255,255,0)');
+      envelope.addColorStop(0.18, 'rgba(255,255,255,' + (light ? 0.10 : 0.14) + ')');
+      envelope.addColorStop(0.44, 'rgba(255,255,255,' + (light ? 0.28 : 0.38) + ')');
+      envelope.addColorStop(0.62, 'rgba(255,255,255,' + (light ? 0.24 : 0.34) + ')');
+      envelope.addColorStop(0.84, 'rgba(255,255,255,0.06)');
+      envelope.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = envelope;
+      ctx.fillRect(0, 0, tw, th);
+
+      /* 竖向条纹：按中间密、两边疏的分布，模拟极光帘的细褶。 */
+      const rays = light ? 24 : 34;
+      for (let i = 0; i < rays; i += 1) {
+        const u = (rand() + rand() + rand()) / 3;
+        const x = tw * (0.14 + u * 0.72);
+        const w = 1 + rand() * 6;
+        const center = 1 - Math.min(1, Math.abs(x / tw - 0.52) * 1.8);
+        const a = (0.03 + rand() * 0.11) * (0.35 + center * 0.85);
+        const ray = ctx.createLinearGradient(0, 0, 0, th);
+        ray.addColorStop(0, 'rgba(255,255,255,0)');
+        ray.addColorStop(0.24 + rand() * 0.22, 'rgba(255,255,255,' + a.toFixed(3) + ')');
+        ray.addColorStop(0.86, 'rgba(255,255,255,' + (a * 0.6).toFixed(3) + ')');
+        ray.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = ray;
+        ctx.fillRect(x, 0, w, th);
+      }
+
+      /* 2–4 条细亮边，是光幕「边缘」而不是背景噪声。 */
+      const edges = Math.max(2, Math.min(4, layer.edges));
+      for (let i = 0; i < edges; i += 1) {
+        const ex = tw * (0.28 + 0.44 * ((i + 1) / (edges + 1))) + (rand() - 0.5) * 14;
+        const eh = th * (0.42 + rand() * 0.28);
+        const ey = th * (0.18 + rand() * 0.10);
+        const halo = ctx.createLinearGradient(ex - 6, 0, ex + 7, 0);
+        halo.addColorStop(0, 'rgba(255,255,255,0)');
+        halo.addColorStop(0.5, 'rgba(255,255,255,0.12)');
+        halo.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = halo;
+        ctx.fillRect(ex - 6, ey, 13, eh);
+        ctx.fillStyle = light ? 'rgba(255,255,255,0.34)' : 'rgba(255,255,255,0.62)';
+        ctx.fillRect(ex, ey + eh * 0.06, 1, eh * 0.88);
+      }
+
+      const hf = ctx.createLinearGradient(0, 0, tw, 0);
+      hf.addColorStop(0, 'rgba(255,255,255,0)');
+      hf.addColorStop(0.12, 'rgba(255,255,255,0.9)');
+      hf.addColorStop(0.88, 'rgba(255,255,255,0.9)');
+      hf.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.globalCompositeOperation = 'destination-in';
+      ctx.fillStyle = hf;
+      ctx.fillRect(0, 0, tw, th);
+
+      const vf = ctx.createLinearGradient(0, 0, 0, th);
+      vf.addColorStop(0, 'rgba(255,255,255,0)');
+      vf.addColorStop(0.18, 'rgba(255,255,255,1)');
+      vf.addColorStop(0.8, 'rgba(255,255,255,0.94)');
+      vf.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = vf;
+      ctx.fillRect(0, 0, tw, th);
+      return { canvas: canvas, w: tw, h: th };
+    }
+
+    function buildAuroraStars(width, height, dpr, theme) {
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(width * dpr));
+      canvas.height = Math.max(1, Math.round(height * dpr));
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return canvas;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const rand = auroraRandom('stars|' + theme);
+      const base = auroraBg(theme).star;
+      const count = theme === 'light' ? 44 : 72;
+      for (let i = 0; i < count; i += 1) {
+        const x = rand() * width;
+        const y = rand() * height;
+        const r = 0.4 + rand() * 1.0;
+        const a = 0.18 + rand() * 0.55;
+        ctx.fillStyle = base + a.toFixed(2) + ')';
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      for (let i = 0; i < 4; i += 1) {
+        const x = width * (0.1 + rand() * 0.8);
+        const y = height * (0.1 + rand() * 0.6);
+        const halo = ctx.createRadialGradient(x, y, 0, x, y, 7);
+        halo.addColorStop(0, base + '0.55)');
+        halo.addColorStop(1, base + '0)');
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.arc(x, y, 7, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      return canvas;
+    }
+
     function drawAurora(canvas, s) {
-      var fitted = fitCanvas(canvas);
+      const fitted = fitCanvas(canvas);
       if (!fitted) return;
-      var ctx = fitted.ctx;
-      var width = fitted.width;
-      var height = fitted.height;
-      var now = Date.now();
-      var reduced = prefersReduced();
-      var st = canvas.__aurora;
+      const ctx = fitted.ctx;
+      const width = fitted.width;
+      const height = fitted.height;
+      const now = Date.now();
+      const reduced = prefersReduced();
+      let root = null;
+      try {
+        root = canvas.closest('.tv-root');
+      } catch (error) {
+        root = null;
+      }
+      const theme = root && root.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+      const bg = auroraBg(theme);
+      const dpr = auroraDpr(window.devicePixelRatio || 1);
+
+      let st = canvas.__aurora;
       if (!st) {
-        var initial = auroraPalette(s.phase);
+        const seed = auroraPalette(s.phase);
         st = canvas.__aurora = {
           t: 0,
           last: now,
+          paint: 0,
           energy: 0,
           prevPhase: s.phase,
-          convergeAt: 0,
-          from: { a: hexToRgb(initial.a), b: hexToRgb(initial.b), glow: hexToRgb(initial.glow) },
-          to: { a: hexToRgb(initial.a), b: hexToRgb(initial.b), glow: hexToRgb(initial.glow) },
+          from: { a: hexToRgb(seed.a), b: hexToRgb(seed.b), glow: hexToRgb(seed.glow) },
+          to: { a: hexToRgb(seed.a), b: hexToRgb(seed.b), glow: hexToRgb(seed.glow) },
           mix: 1,
-          colors: { a: hexToRgb(initial.a), b: hexToRgb(initial.b), glow: hexToRgb(initial.glow) },
-          parts: [],
-          w: width,
-          h: height
+          colors: { a: hexToRgb(seed.a), b: hexToRgb(seed.b), glow: hexToRgb(seed.glow) },
+          cache: null,
+          w: 0,
+          h: 0,
+          theme: theme,
+          dpr: dpr,
+          stars: null
         };
       }
-      if (st.w !== width || st.h !== height) {
+      if (st.w !== width || st.h !== height || st.theme !== theme || st.dpr !== dpr) {
         st.w = width;
         st.h = height;
-        st.parts = [];
+        st.theme = theme;
+        st.dpr = dpr;
+        st.cache = null;
       }
-      var dt = Math.max(0.001, Math.min(0.06, (now - st.last) / 1000));
+      if (!st.cache) {
+        const specs = auroraLayerSpecs(theme);
+        const layers = [];
+        for (let i = 0; i < specs.length; i += 1) {
+          const tex = buildAuroraCurtain(specs[i], width, height, dpr, theme);
+          const tint = document.createElement('canvas');
+          tint.width = tex.canvas.width;
+          tint.height = tex.canvas.height;
+          layers.push({
+            spec: specs[i],
+            tex: tex.canvas,
+            tw: tex.w,
+            th: tex.h,
+            tint: tint,
+            tctx: tint.getContext('2d')
+          });
+        }
+        st.cache = {
+          key: auroraCacheKey(width, height, dpr, theme),
+          layers: layers,
+          stars: buildAuroraStars(width, height, dpr, theme)
+        };
+      }
+
+      if (!reduced && st.paint > 0 && now - st.paint < 33) return;
+      st.paint = now;
+      if (document.hidden) return;
+
+      const dt = Math.max(0.001, Math.min(0.06, (now - st.last) / 1000));
       st.last = now;
       if (!reduced) st.t += dt;
-      var targetEnergy = s.phase === 'waiting' ? 0.07 : 0.12 + 0.88 * matrixEnergy(s.cps);
-      var attack = targetEnergy > st.energy ? 7.5 : 1.15;
-      st.energy += (targetEnergy - st.energy) * Math.min(1, dt * attack);
+
+      const target = auroraEnergy(s.cps, s.phase);
+      const attack = target > st.energy ? 3.2 : 1.05;
+      st.energy += (target - st.energy) * Math.min(1, dt * attack);
 
       if (s.phase !== st.prevPhase) {
         st.prevPhase = s.phase;
         st.from = { a: st.colors.a, b: st.colors.b, glow: st.colors.glow };
-        var next = auroraPalette(s.phase);
+        const next = auroraPalette(s.phase);
         st.to = { a: hexToRgb(next.a), b: hexToRgb(next.b), glow: hexToRgb(next.glow) };
         st.mix = 0;
-        if (s.phase === 'answer') st.convergeAt = now;
       }
-      st.mix = Math.min(1, st.mix + dt * 1.7);
-      var eased = st.mix <= 0 ? 0 : (st.mix >= 1 ? 1 : 1 - Math.pow(1 - st.mix, 3));
+      st.mix = Math.min(1, st.mix + dt * 0.55);
+      const eased = 1 - Math.pow(1 - st.mix, 3);
       st.colors = {
         a: mixRgb(st.from.a, st.to.a, eased),
         b: mixRgb(st.from.b, st.to.b, eased),
         glow: mixRgb(st.from.glow, st.to.glow, eased)
       };
 
-      var energy = st.energy;
-      var dark = false;
-      try {
-        var root = canvas.closest('.tv-root');
-        dark = !!root && root.getAttribute('data-theme') === 'dark';
-      } catch (error) {
-        /* 读不到主题时按深色处理。 */
-        dark = true;
-      }
-      var base = dark ? [10, 11, 18] : [246, 247, 252];
+      const energy = st.energy;
+      const ev = auroraEventMix(s, now);
+      const driftT = st.t * (0.42 + energy * 0.58);
+
       ctx.clearRect(0, 0, width, height);
-      var bg = ctx.createLinearGradient(0, 0, 0, height);
-      bg.addColorStop(0, rgba(base, 0.97));
-      bg.addColorStop(1, rgba(base, 0.86));
-      ctx.fillStyle = bg;
+      const sky = ctx.createLinearGradient(0, 0, width * 0.32, height);
+      sky.addColorStop(0, bg.top);
+      sky.addColorStop(1, bg.bottom);
+      ctx.fillStyle = sky;
       ctx.fillRect(0, 0, width, height);
 
-      var spread = 1;
-      var sinceConverge = now - st.convergeAt;
-      if (st.convergeAt > 0 && sinceConverge < 1600) {
-        var cp = sinceConverge / 1600;
-        spread = 1 - 0.42 * Math.sin(Math.PI * Math.min(1, cp));
+      const breathe = 0.92 + 0.08 * Math.sin(st.t * 0.13);
+      const under = ctx.createRadialGradient(width * 0.44, height * 0.78, 2, width * 0.44, height * 0.78, width * 0.6);
+      under.addColorStop(0, rgba(st.colors.glow, (theme === 'light' ? 0.05 : 0.10 + energy * 0.06) * breathe));
+      under.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = under;
+      ctx.fillRect(0, 0, width, height);
+
+      if (st.cache.stars) {
+        ctx.save();
+        ctx.globalAlpha = 0.5 + 0.16 * Math.sin(st.t * 0.33);
+        ctx.drawImage(st.cache.stars, 0, 0, width, height);
+        ctx.restore();
       }
-      var fieldW = width < 600 ? width : Math.max(96, width - 202);
-      var glow = ctx.createRadialGradient(fieldW * 0.55, height * 0.5, 2, fieldW * 0.55, height * 0.5, fieldW * 0.55);
-      glow.addColorStop(0, rgba(st.colors.glow, dark ? 0.06 + energy * 0.06 : 0.018 + energy * 0.022));
-      glow.addColorStop(1, rgba(st.colors.glow, 0));
-      ctx.fillStyle = glow;
-      ctx.fillRect(0, 0, width, height);
 
-      var composite = dark ? 'lighter' : 'source-over';
-      ctx.globalCompositeOperation = composite;
-      var positions = [0.16, 0.38, 0.64, 0.86];
-      for (var i = 0; i < 4; i += 1) {
-        var amp = (2.2 + energy * 7.2) * (0.55 + i * 0.16);
-        var freq = 0.009 + i * 0.0035;
-        var drift = st.t * (i === 1 ? -(0.30 + energy * 0.4) : (0.30 + i * 0.14 + energy * 0.5)) + i * 1.7;
-        var baseY = height * (positions[i] + (0.5 - positions[i]) * (1 - spread) * 0.6);
-        var thick = 1.6 + (3 - i) * 0.5 + energy * 1.4;
-        var color = i % 2 === 0 ? st.colors.a : st.colors.b;
-        var pts = [];
-        var x;
-        for (x = 0; x <= fieldW; x += 6) {
-          pts.push([x, baseY + Math.sin(x * freq + drift) * amp + Math.sin(x * freq * 2.7 - drift * 0.6) * amp * 0.3]);
+      const pull = ev.start * 16 + ev.warm * 3;
+      ctx.globalCompositeOperation = theme === 'light' ? 'multiply' : 'lighter';
+      for (let i = 0; i < st.cache.layers.length; i += 1) {
+        const item = st.cache.layers[i];
+        const spec = item.spec;
+        let color = st.colors[spec.color];
+        if (theme === 'light') color = mixRgb(color, [18, 42, 120], 0.70);
+        if (item.tctx) {
+          item.tctx.setTransform(1, 0, 0, 1, 0, 0);
+          item.tctx.globalCompositeOperation = 'source-over';
+          item.tctx.clearRect(0, 0, item.tint.width, item.tint.height);
+          item.tctx.drawImage(item.tex, 0, 0);
+          item.tctx.globalCompositeOperation = 'source-in';
+          item.tctx.fillStyle = rgba(color, 1);
+          item.tctx.fillRect(0, 0, item.tint.width, item.tint.height);
         }
-        ctx.beginPath();
-        for (var u = 0; u < pts.length; u += 1) {
-          if (u === 0) ctx.moveTo(pts[u][0], pts[u][1]);
-          else ctx.lineTo(pts[u][0], pts[u][1]);
+        const sway = Math.sin(driftT * spec.drift * Math.PI * 2 + i * 1.3) * (spec.amp * (0.35 + energy * 0.85));
+        const bob = Math.cos(driftT * spec.drift * Math.PI * 1.5 + i * 0.9) * 2.4;
+        const scale = 1 + 0.03 * Math.sin(driftT * 0.09 + i) + ev.done * 0.05;
+        const drawW = item.tw * scale;
+        const drawH = item.th * scale;
+        const left = width * spec.x - drawW / 2 + sway + pull * (0.35 + i * 0.1);
+        const alpha = Math.min(1, Math.max(0, spec.alpha * (theme === 'light' ? 0.72 : 0.72) * (theme === 'light' ? 0.52 + energy * 0.80 : 0.40 + energy * 0.90) * (1 - ev.waiting * 0.4) * (1 + ev.done * 0.22)));
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(left + drawW / 2, height * 0.52 + bob);
+        ctx.rotate(spec.tilt + Math.sin(driftT * 0.11 + i * 1.7) * 0.02);
+        ctx.drawImage(item.tint, -drawW / 2, -drawH * 0.52, drawW, drawH);
+        if (i === 0) {
+          ctx.globalAlpha = alpha * 0.26;
+          ctx.drawImage(item.tint, -drawW / 2 + 8, -drawH * 0.52 - 2, drawW, drawH);
         }
-        for (var v = pts.length - 1; v >= 0; v -= 1) ctx.lineTo(pts[v][0], pts[v][1] + thick);
-        ctx.closePath();
-        var band = ctx.createLinearGradient(0, baseY - 6, 0, baseY + thick + 6);
-        band.addColorStop(0, rgba(color, 0));
-        band.addColorStop(0.5, rgba(color, dark ? 0.05 + energy * 0.05 : 0.028 + energy * 0.022));
-        band.addColorStop(1, rgba(color, 0));
-        ctx.fillStyle = band;
-        ctx.fill();
-
-        /* 柔和的垂直幕帘：让光带像极光，而不是一根发光线。 */
-        var curtain = ctx.createLinearGradient(0, baseY - 26, 0, baseY + thick + 26);
-        curtain.addColorStop(0, rgba(color, 0));
-        curtain.addColorStop(0.42, rgba(color, dark ? 0.045 + energy * 0.05 : 0.014 + energy * 0.014));
-        curtain.addColorStop(0.6, rgba(color, dark ? 0.03 + energy * 0.035 : 0.009 + energy * 0.01));
-        curtain.addColorStop(1, rgba(color, 0));
-        ctx.fillStyle = curtain;
-        ctx.fillRect(0, baseY - 26, fieldW, 52 + thick);
-
-        ctx.beginPath();
-        for (var w2 = 0; w2 < pts.length; w2 += 1) {
-          if (w2 === 0) ctx.moveTo(pts[w2][0], pts[w2][1] + thick * 0.5);
-          else ctx.lineTo(pts[w2][0], pts[w2][1] + thick * 0.5);
-        }
-        ctx.strokeStyle = rgba(color, (dark ? 0.36 : 0.44) + energy * 0.2);
-        ctx.lineWidth = 0.8;
-        ctx.stroke();
+        ctx.restore();
       }
       ctx.globalCompositeOperation = 'source-over';
-      /* 右侧统计区前把能量场淡出，避免一条生硬的切边。 */
-      if (fieldW < width - 8) {
-        var fade = ctx.createLinearGradient(fieldW - 78, 0, fieldW + 12, 0);
-        fade.addColorStop(0, rgba(base, 0));
-        fade.addColorStop(1, rgba(base, 0.94));
-        ctx.fillStyle = fade;
-        ctx.fillRect(fieldW - 78, 0, width - fieldW + 78, height);
-      }
+      ctx.globalAlpha = 1;
 
-      if (st.parts.length === 0) {
-        for (var p = 0; p < 26; p += 1) {
-          st.parts.push({
-            x: Math.random() * width,
-            y: Math.random() * height,
-            vx: 3 + Math.random() * 9,
-            vy: -2 + Math.random() * 4,
-            r: 0.6 + Math.random() * 1.1
-          });
-        }
-      }
-      var speedScale = 0.25 + energy * 1.2;
-      for (var q = 0; q < st.parts.length; q += 1) {
-        var part = st.parts[q];
-        if (!reduced) {
-          part.x += part.vx * dt * speedScale;
-          part.y += part.vy * dt * speedScale;
-          if (part.x > width + 4) part.x = -4;
-          if (part.y < -4) part.y = height + 4;
-          if (part.y > height + 4) part.y = -4;
-        }
+      const cx = width * 0.5;
+      const cy = height * 0.56;
+      if (!reduced && ev.step > 0) {
         ctx.beginPath();
-        ctx.fillStyle = rgba(st.colors.glow, 0.10 + energy * 0.22);
-        ctx.arc(part.x, part.y, part.r, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      var cx = width * 0.7;
-      var cy = height * 0.52;
-      var ripple = now - (s.stepAt || 0);
-      if (!reduced && ripple >= 0 && ripple < 900) {
-        var rp = ripple / 900;
-        ctx.beginPath();
-        ctx.strokeStyle = rgba(st.colors.glow, (1 - rp) * 0.34);
+        ctx.strokeStyle = rgba(st.colors.glow, ev.step * 0.3);
         ctx.lineWidth = 1;
-        ctx.arc(cx, cy, 6 + rp * 46, 0, Math.PI * 2);
+        ctx.arc(cx, cy, 8 + (1 - ev.step) * 62, 0, Math.PI * 2);
         ctx.stroke();
       }
-      var gather = now - (s.lastStartAt || 0);
-      if (!reduced && gather >= 0 && gather < 700) {
-        var gp = gather / 700;
-        for (var g = 0; g < 10; g += 1) {
-          var ga = (g / 10) * Math.PI * 2;
-          var gr = 34 * (1 - gp) + 4 + (g % 3) * 2;
+      if (!reduced && ev.done > 0) {
+        for (let i = 0; i < 12; i += 1) {
+          const a = (i / 12) * Math.PI * 2 + 0.25;
+          const r = 4 + (1 - ev.done) * 40;
           ctx.beginPath();
-          ctx.fillStyle = rgba(st.colors.glow, (1 - gp) * 0.55);
-          ctx.arc(cx + Math.cos(ga) * gr, cy + Math.sin(ga) * gr * 0.5, 1.1, 0, Math.PI * 2);
+          ctx.fillStyle = rgba(st.colors.b, ev.done * 0.45);
+          ctx.arc(cx + Math.cos(a) * r, cy + Math.sin(a) * r * 0.6, 1.2, 0, Math.PI * 2);
           ctx.fill();
         }
       }
-      var burst = now - (s.lastDoneAt || 0);
-      if (!reduced && burst >= 0 && burst < 800) {
-        var bp = burst / 800;
-        for (var b = 0; b < 14; b += 1) {
-          var ba = (b / 14) * Math.PI * 2 + 0.3;
-          var br = 4 + bp * 46;
-          ctx.beginPath();
-          ctx.fillStyle = rgba(st.colors.b, (1 - bp) * 0.5);
-          ctx.arc(cx + Math.cos(ba) * br, cy + Math.sin(ba) * br * 0.55, 1.3, 0, Math.PI * 2);
-          ctx.fill();
-        }
+      if (ev.warm > 0) {
+        const warm = ctx.createRadialGradient(width * 0.46, height * 0.54, 2, width * 0.46, height * 0.54, width * 0.55);
+        warm.addColorStop(0, 'rgba(255, 186, 120,' + (theme === 'light' ? 0.03 : 0.055) + ')');
+        warm.addColorStop(1, 'rgba(255, 186, 120, 0)');
+        ctx.fillStyle = warm;
+        ctx.fillRect(0, 0, width, height);
       }
-      var fail = now - (s.lastFailAt || 0);
-      if (!reduced && fail >= 0 && fail < 620) {
-        var fp = fail / 620;
-        ctx.fillStyle = 'rgba(229, 83, 75, ' + (1 - fp) * 0.16 + ')';
+      if (ev.fail > 0) {
+        ctx.fillStyle = 'rgba(229, 83, 75,' + ev.fail * 0.14 + ')';
         ctx.fillRect(0, 0, width, height);
       }
     }
@@ -3274,20 +3503,22 @@ window.__ModuleLoader__.load({
       useCanvasLoop(canvasRef, liveRef, function (canvas, current) {
         drawAurora(canvas, current);
       });
-      const bars = signals.wave.length > 0 ? signals.wave : new Array(20).fill(0);
-      const leadCut = signals.reasoningChars > 360 && signals.text.length >= 360;
-      const freshLength = signals.mindFresh ? Math.min(14, signals.text.length) : 0;
-      const restText = freshLength > 0 ? signals.text.slice(0, signals.text.length - freshLength) : signals.text;
-      const freshText = freshLength > 0 ? signals.text.slice(signals.text.length - freshLength) : '';
-      const stages = [
-        { id: 'reasoning', active: signals.phase === 'thinking', label: t('stage.reasoning'), count: formatCount(signals.reasoningChars) },
-        { id: 'tools', active: signals.phase === 'tools', label: t('stage.tools'), count: formatCount(signals.toolCount) },
-        { id: 'answer', active: signals.phase === 'answer', label: t('stage.answer'), count: formatCount(signals.answerChars) }
+      const bars = auroraBars(signals.wave, 12);
+      const windowText = auroraTextWindow(signals.text, 360);
+      const chars = Array.from(windowText.body);
+      const freshLength = signals.mindFresh ? Math.min(12, chars.length) : 0;
+      const freshText = freshLength > 0 ? chars.slice(chars.length - freshLength).join('') : '';
+      const restText = freshLength > 0 ? chars.slice(0, chars.length - freshLength).join('') : chars.join('');
+      const stats = [
+        { id: 'reasoning', label: t('stage.reasoning'), value: formatCount(signals.reasoningChars) },
+        { id: 'tools', label: t('stage.tools'), value: formatCount(signals.toolCount) },
+        { id: 'answer', label: t('stage.answer'), value: formatCount(signals.answerChars) }
       ];
       return h(
         'div',
         { className: 'tv-aurora' },
         h('canvas', { className: 'tv-aurora-bg', ref: canvasRef, 'aria-hidden': 'true' }),
+        h('div', { className: 'tv-aurora-shade', 'aria-hidden': 'true' }),
         h(
           'div',
           { className: 'tv-thought' },
@@ -3301,7 +3532,7 @@ window.__ModuleLoader__.load({
             : h(
               'p',
               { className: 'tv-text' },
-              leadCut ? '…' : '',
+              windowText.leadCut ? '…' : '',
               restText,
               h('span', { className: 'tv-fresh' }, freshText),
               h('span', { className: 'tv-caret', 'data-idle': signals.mindFresh ? '0' : '1', 'aria-hidden': 'true' })
@@ -3318,17 +3549,17 @@ window.__ModuleLoader__.load({
               className: 'tv-bar',
               'data-hot': value > 0.55 ? '1' : '0',
               'data-zero': value <= 0 ? '1' : '0',
-              style: { height: String(value <= 0 ? 2 : Math.round(3 + value * 25)) + 'px' }
+              style: { height: String(value <= 0 ? 2 : Math.round(2 + value * 13)) + 'px' }
             }))
           ),
           h(
             'div',
-            { className: 'tv-stages' },
-            stages.map(stage => h(
+            { className: 'tv-stats' },
+            stats.map(stat => h(
               'span',
-              { key: stage.id, className: 'tv-stage', 'data-on': stage.active ? '1' : '0' },
-              h('b', { 'aria-hidden': 'true' }),
-              h('span', null, stage.label + ' ' + stage.count)
+              { key: stat.id, className: 'tv-stat' },
+              h('b', null, stat.value),
+              h('i', null, stat.label)
             ))
           )
         )
@@ -4446,6 +4677,14 @@ window.__ModuleLoader__.load({
         raceFreeLane: raceFreeLane,
         pickRaceLane: pickRaceLane,
         auroraPalette: auroraPalette,
+        auroraLayerSpecs: auroraLayerSpecs,
+        auroraDpr: auroraDpr,
+        auroraBg: auroraBg,
+        auroraEnergy: auroraEnergy,
+        auroraEventMix: auroraEventMix,
+        auroraBars: auroraBars,
+        auroraTextWindow: auroraTextWindow,
+        auroraCacheKey: auroraCacheKey,
         matrixEnergy: matrixEnergy,
         matrixDecoGlyph: matrixDecoGlyph,
         matrixTail: matrixTail,

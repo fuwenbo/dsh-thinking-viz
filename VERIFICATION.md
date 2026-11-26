@@ -170,3 +170,25 @@ node --test test/smoke.mjs    # 45/45 通过
 - 真实 DSH 会话截图未完成：需要重启装配 0.8.3 的 client bundle，并在已登录窗口跑连续输出、多工具、等待三种场景；本报告不声称已在真实会话验证。
 - 路障仍是简化 3D 立方体，近看辨识度足够但不属于精细像素美术；对手车的避障决策是动画行为，不代表真实赛车操作。
 - `prefers-reduced-motion` 的验证目前是源码断言 + 静止截图，未做逐帧回归。
+
+## 十、ITERATION VISUAL-03（Aurora 极光天幕）
+
+### 已执行
+
+- 分支：从 `visual-02-racing` HEAD 拉出 `visual-03-aurora`，只改 Aurora 相关代码与文案；Matrix/Racing 未动。
+- 重构 `drawAurora`：三层预渲染光幕（主/副/远）+ 星空，尺寸/主题/DPR 变化才重建；能量由 `auroraEnergy(cps, phase)` 驱动，相位色 0.55/s 平滑；事件层用 `auroraEventMix` 输出 step/start/done/fail/warm/waiting 六路独立包络。
+- 重写 `AuroraSkin`：左侧 68% 两行真实文本 + 末 12 字近白高亮，右侧 150px 真实统计（推理/工具/输出 + 12 根节拍柱）；≤700px 隐藏信号列。
+- 浅色主题单独调色：背景 `#e5eefc → #c9daf3`，幕帘 multiply 合成 + 深蓝着色，白色暗角降为 0.34/0.10；文字渐变 `#46597c → #0d1830`，fresh `#0f56c8`。
+- 修复两个真实裁切问题：
+  - `.tv-thought` 内 `<p>` 的浏览器默认 `margin:12px` 把第二行推出可视区，补 `margin:0`；
+  - 文字渐变止于 92%，最后 8% 的 `background-clip:text` 没有背景，导致第二行底部字形透明；渐变改到 100%。
+- 测试：`node --check client.js` 通过；`node --test test/smoke.mjs` **75/75**。新增 10 项：三层 spec、DPR≤2、缓存键、能量 floor/封顶、12 根柱、文本窗口、事件区分、浅/深背景、源码检查（离屏/30fps/hidden/reduced/no filter）、68%/150px/700px 布局。
+- 性能探针（920px 面板、DPR 2、3.6s）：`tv-aurora-bg` 共 108 次绘制（约 30fps），长任务 0 个，canvas 1840×128（CSS 920×64），主线程无 >50ms 阻塞。
+- 预览（假数据，仅版式）：`preview/out/aurora-thinking.png`（浅色 920）、`aurora-920.png`、`aurora-800.png`、`aurora-680.png`、`aurora-waiting.png`；面板高度恒 120。
+- 面板实测（680/920）：root 120、body 64、aurora 64；文本块 37px 内两行完整，信号列在 680 隐藏。
+
+### 未完成 / 限制
+
+- 真实 DSH 会话仍未验证：需要重启装配 0.9.0 的 client bundle，并在已登录窗口确认连续输出、工具调用、等待三种场景；本报告不声称已在真实会话确认。
+- 浅色幕帘的观感依赖屏幕与周围白底，静态截图中比深色更含蓄；若需要更强的「极光感」，可再提高幕帘 alpha 或增加一层暖色副幕。
+- 光幕纹理的竖向条纹在 920px 下最清晰，680px 下会显得更稀；这是按宽度等比缩放的结果，未做逐像素回归。

@@ -1,9 +1,9 @@
 {
   "name": "@local/dsh-thinking-viz",
-  "version": "0.8.3",
+  "version": "0.9.0",
   "private": true,
   "type": "module",
-  "description": "Live thinking panel for DSH: aurora, matrix, dino, race, factory and deep-sea skins driven by real reasoning, tool and activity data",
+  "description": "Live thinking panel for DSH conversations: aurora, matrix, dino, racing, factory and deep-sea skins driven by real session data.",
   "license": "MIT",
   "icon": "./icon.svg",
   "exports": {

@@ -853,3 +853,104 @@ test('drawRace 使用统一投影、障碍上限与 reduced-motion', () => {
   assert.match(body, /prefersReduced\(\)/);
   assert.match(body, /st\.obs\.length < 2/);
 });
+
+/* ---- VISUAL-03: aurora sky curtain ---- */
+
+test('aurora 三层光幕：位置、漂移与前后亮度都不同', () => {
+  const dark = api.auroraLayerSpecs('dark');
+  assert.equal(dark.length, 3);
+  const xs = new Set(dark.map(l => l.x));
+  const drifts = new Set(dark.map(l => l.drift));
+  assert.equal(xs.size, 3);
+  assert.equal(drifts.size, 3);
+  assert.ok(dark[0].alpha > dark[1].alpha && dark[1].alpha > dark[2].alpha);
+  assert.ok(dark[0].x !== dark[1].x);
+  const light = api.auroraLayerSpecs('light');
+  assert.ok(light[0].alpha < dark[0].alpha, '浅色主题应降低光幕不透明度');
+});
+
+test('aurora DPR 上限为 2', () => {
+  assert.equal(api.auroraDpr(3), 2);
+  assert.equal(api.auroraDpr(2.5), 2);
+  assert.equal(api.auroraDpr(1.5), 1.5);
+  assert.equal(api.auroraDpr(0), 1);
+});
+
+test('aurora 离屏缓存键随尺寸、主题与 DPR 变化', () => {
+  const base = api.auroraCacheKey(900, 64, 2, 'dark');
+  assert.equal(base, api.auroraCacheKey(900, 64, 2, 'dark'));
+  assert.notEqual(base, api.auroraCacheKey(800, 64, 2, 'dark'));
+  assert.notEqual(base, api.auroraCacheKey(900, 64, 1, 'dark'));
+  assert.notEqual(base, api.auroraCacheKey(900, 64, 2, 'light'));
+});
+
+test('aurora 能量：无输出仍保留低能量，等待态更安静且封顶 1', () => {
+  const thinkingIdle = api.auroraEnergy(0, 'thinking');
+  const waitingIdle = api.auroraEnergy(0, 'waiting');
+  assert.ok(thinkingIdle >= 0.12, 'thinking 不应因 cps=0 完全熄灭');
+  assert.ok(waitingIdle < thinkingIdle);
+  assert.ok(api.auroraEnergy(999, 'thinking') <= 1);
+  assert.ok(api.auroraEnergy(45, 'answer') >= api.auroraEnergy(45, 'thinking'));
+});
+
+test('aurora 节拍柱固定 12 根并均匀映射真实 wave', () => {
+  const bars = api.auroraBars(new Array(20).fill(0.5), 12);
+  assert.equal(bars.length, 12);
+  for (const value of bars) assert.ok(Math.abs(value - 0.5) < 1e-9);
+  assert.deepEqual(api.auroraBars([], 12), new Array(12).fill(0));
+});
+
+test('aurora 文本窗口保留尾部与代理对', () => {
+  const long = '前缀'.repeat(300) + '🚀最新';
+  const win = api.auroraTextWindow(long, 20);
+  assert.equal(win.leadCut, true);
+  assert.ok(win.body.endsWith('🚀最新'));
+  assert.equal(Array.from(win.body).length, 20);
+  const short = api.auroraTextWindow('短文本', 20);
+  assert.equal(short.body, '短文本');
+  assert.equal(short.leadCut, false);
+});
+
+test('aurora 事件层区分 Step/开始/完成/失败且各有起止', () => {
+  const signals = { stepAt: 1000, lastStartAt: 1100, lastDoneAt: 1200, lastFailAt: 1300, phase: 'tools' };
+  const mix = api.auroraEventMix(signals, 1400);
+  assert.ok(mix.step > 0 && mix.start > 0 && mix.done > 0 && mix.fail > 0);
+  const later = api.auroraEventMix(signals, 1000 + 1600);
+  assert.equal(later.step, 0);
+  assert.equal(later.fail, 0);
+  const none = api.auroraEventMix({}, 5000);
+  assert.equal(none.step + none.start + none.done + none.fail, 0);
+});
+
+test('aurora 深色与浅色主题使用不同背景，浅色仍保留文本层次', () => {
+  const dark = api.auroraBg('dark');
+  const light = api.auroraBg('light');
+  assert.notEqual(dark.top, light.top);
+  assert.notEqual(dark.textBottom, light.textBottom);
+  assert.notEqual(dark.fresh, light.fresh);
+  for (const key of ['top', 'bottom', 'textTop', 'textBottom', 'fresh', 'line', 'scrim']) {
+    assert.equal(typeof dark[key], 'string');
+    assert.equal(typeof light[key], 'string');
+  }
+});
+
+test('drawAurora 使用离屏缓存、30fps 节流与页面隐藏降载', () => {
+  const from = SOURCE.indexOf('function drawAurora(');
+  const to = SOURCE.indexOf('function drawMatrixRain(');
+  const body = SOURCE.slice(from, to);
+  assert.ok(from > 0 && to > from);
+  assert.match(body, /buildAuroraCurtain\(/);
+  assert.match(body, /st\.cache/);
+  assert.match(body, /document\.hidden/);
+  assert.match(body, /now - st\.paint < 33/);
+  assert.match(body, /prefersReduced\(\)/);
+  assert.doesNotMatch(body, /ctx\.filter/);
+  assert.doesNotMatch(body, /filter\s*=\s*['"]blur/);
+});
+
+test('aurora 浅色/深色、920/800/680 的布局约束', () => {
+  const body = SOURCE.slice(SOURCE.indexOf('.tv-aurora {'), SOURCE.indexOf('.tv-aurora .tv-thought'));
+  assert.match(body, /grid-template-columns: minmax\(0, 68%\) 150px/);
+  assert.match(SOURCE, /@container \(max-width: 700px\)[\s\S]*?\.tv-aurora \.tv-side \{ display: none; \}/);
+  assert.match(SOURCE, /\.tv-aurora \{[\s\S]*?height: 64px/);
+});
