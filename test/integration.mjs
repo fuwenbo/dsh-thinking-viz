@@ -12,8 +12,8 @@ import { chromium } from '/Users/fuwenbo/.dsh/profiles/desktop/node_modules/play
 
 const HARNESS = 'file://' + fileURLToPath(new URL('../preview/harness.html', import.meta.url));
 const CHROME = '/Users/fuwenbo/Library/Caches/ms-playwright/chromium_headless_shell-1208/chrome-headless-shell-mac-arm64/chrome-headless-shell';
-const SKINS = ['aurora', 'matrix', 'gauge', 'pixel-lab', 'pixel-grove'];
-const CANVAS = { aurora: '.tv-aurora-bg', matrix: '.tv-matrix canvas', gauge: '.tv-race-stage canvas', 'pixel-lab': '.tv-pixel canvas', 'pixel-grove': '.tv-pixel canvas' };
+const SKINS = ['aurora', 'matrix', 'gauge', 'pixel-lab', 'pixel-grove', 'pixel-elden', 'pixel-resident', 'pixel-neon', 'pixel-myth', 'pixel-wizard', 'pixel-avengers'];
+const CANVAS = { aurora: '.tv-aurora-bg', matrix: '.tv-matrix canvas', gauge: '.tv-race-stage canvas', 'pixel-lab': '.tv-pixel canvas', 'pixel-grove': '.tv-pixel canvas', 'pixel-elden': '.tv-pixel canvas', 'pixel-resident': '.tv-pixel canvas', 'pixel-neon': '.tv-pixel canvas', 'pixel-myth': '.tv-pixel canvas', 'pixel-wizard': '.tv-pixel canvas', 'pixel-avengers': '.tv-pixel canvas' };
 const THEME_SKINS = ['aurora', 'matrix', 'gauge'];
 
 const browser = await chromium.launch({ headless: true, executablePath: CHROME, args: ['--no-sandbox'] });

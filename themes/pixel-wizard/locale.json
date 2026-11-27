@@ -1,0 +1,10 @@
+{
+  "en": {
+    "style.pixel-wizard": "Wizarding Academy",
+    "style.pixel-wizard.hint": "A candlelit library: apprentice, grimoire, gothic window and a wand that answers real tool calls."
+  },
+  "zh": {
+    "style.pixel-wizard": "魔法学院",
+    "style.pixel-wizard.hint": "烛光图书馆：小学徒、翻开的魔法书、哥特尖窗，魔杖随真实工具调用亮起。"
+  }
+}

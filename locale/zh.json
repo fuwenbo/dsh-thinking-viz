@@ -1,8 +1,20 @@
 {
   "meta": {
     "title": "思考可视化",
-    "description": "模型思考时，在输入框上方实时展开真实思考流、推理节奏、当前工作与工具活动；八种外观（极光/矩阵/小恐龙/赛车/机械工坊/深海探测/像素实验室/像素森林）与明暗主题可在插件详情页常驻调整。"
+    "description": "模型思考时，在输入框上方实时展开真实思考流、推理节奏、当前工作与工具活动；十四种外观（极光/矩阵/小恐龙/赛车/机械工坊/深海探测/像素实验室/像素森林/交界地/生存协议/罪恶都市夜/西游神话/魔法学院/复仇者指挥中心）与明暗主题可在插件详情页常驻调整。"
   },
   "race.read": "真实思考",
-  "pixel.live": "像素实况"
+  "pixel.live": "像素实况",
+  "style.pixel-elden": "交界地",
+  "style.pixel-elden.hint": "黄金赐福旁，破损王城下的骑士",
+  "style.pixel-resident": "生存协议",
+  "style.pixel-resident.hint": "黑暗实验室终端，生存者与绿色 CRT 状态",
+  "style.pixel-neon": "罪恶都市夜",
+  "style.pixel-neon.hint": "霓虹都市夜景：跑车在工具启动时起步、落地时刹停，右下 GPS 只表示阶段，不代表真实位置。",
+  "style.pixel-myth": "西游神话",
+  "style.pixel-myth.hint": "雾锁群山，古寺孤灯，持杖行者",
+  "style.pixel-wizard": "魔法学院",
+  "style.pixel-wizard.hint": "烛光图书馆：小学徒、翻开的魔法书、哥特尖窗，魔杖随真实工具调用亮起。",
+  "style.pixel-avengers": "复仇者指挥中心",
+  "style.pixel-avengers.hint": "全息战术地图、能量核心与一名值守指挥官的未来指挥室。"
 }

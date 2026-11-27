@@ -1,0 +1,10 @@
+{
+  "zh": {
+    "style.pixel-neon": "罪恶都市夜",
+    "style.pixel-neon.hint": "霓虹都市夜景：跑车在工具启动时起步、落地时刹停，右下 GPS 只表示阶段，不代表真实位置。"
+  },
+  "en": {
+    "style.pixel-neon": "Vice City Nights",
+    "style.pixel-neon.hint": "Neon boulevard at night: the car pulls away when a tool starts and brakes when it lands. The GPS is a stage meter, never a real position."
+  }
+}

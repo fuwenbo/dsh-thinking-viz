@@ -1,0 +1,10 @@
+{
+  "en": {
+    "style.pixel-resident": "Survival Protocol",
+    "style.pixel-resident.hint": "Dark lab terminal with a survivor and green CRT status"
+  },
+  "zh": {
+    "style.pixel-resident": "生存协议",
+    "style.pixel-resident.hint": "黑暗实验室终端，生存者与绿色 CRT 状态"
+  }
+}

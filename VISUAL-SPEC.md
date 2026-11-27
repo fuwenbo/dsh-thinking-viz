@@ -1,6 +1,6 @@
 # VISUAL-SPEC
 
-dsh-thinking-viz 的统一视觉与布局契约。适用于全部八种外观：极光（aurora）、矩阵（matrix）、小恐龙（dino）、赛车（gauge）、机械工坊（factory）、深海探测（deepsea），以及 1.1.0 起的像素主题 Demo：像素实验室（pixel-lab）、像素森林（pixel-grove）。像素主题仍遵守本契约的 118px 骨架、断点与数据真实性要求，内部构图由 `PIXEL-ENGINE-SPEC.md` 约定。
+dsh-thinking-viz 的统一视觉与布局契约。适用于全部十四种外观：极光（aurora）、矩阵（matrix）、小恐龙（dino）、赛车（gauge）、机械工坊（factory）、深海探测（deepsea）、两个像素引擎 Demo：像素实验室（pixel-lab）、像素森林（pixel-grove），以及 1.2.0 起的六款像素主题：交界地（pixel-elden）、生存协议（pixel-resident）、罪恶都市夜（pixel-neon）、西游神话（pixel-myth）、魔法学院（pixel-wizard）、复仇者指挥中心（pixel-avengers）。像素主题仍遵守本契约的 118px 骨架、断点与数据真实性要求，内部构图由 `PIXEL-ENGINE-SPEC.md` 约定。
 
 ## 1. 卡片骨架
 

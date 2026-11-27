@@ -1,0 +1,12 @@
+{
+  "name": "The Lands Between",
+  "slug": "pixel-elden",
+  "prefix": "PIXEL_ELDEN_ART",
+  "assets": {
+    "bg": "assets/bg.png",
+    "char": "assets/char.png",
+    "prop": "assets/prop.png",
+    "fire": "assets/fire.png",
+    "stele": "assets/stele.png"
+  }
+}

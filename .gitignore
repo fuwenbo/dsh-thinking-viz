@@ -3,3 +3,6 @@ preview/bundle.js
 preview/out/
 .preview-*/
 dist/
+
+# generated theme lab screenshots
+themes/*/shots/

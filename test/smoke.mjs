@@ -429,8 +429,8 @@ test('glyphPool 用真实字符去重，文本太短时补足字形', () => {
   assert.equal(new Set(pool).size, pool.length);
 });
 
-test('外观注册表包含八种皮肤且都有文案键', () => {
-  assert.deepEqual(api.STYLE_KEYS, ['aurora', 'matrix', 'dino', 'gauge', 'factory', 'deepsea', 'pixel-lab', 'pixel-grove']);
+test('外观注册表包含十四种皮肤且都有文案键', () => {
+  assert.deepEqual(api.STYLE_KEYS, ['aurora', 'matrix', 'dino', 'gauge', 'factory', 'deepsea', 'pixel-lab', 'pixel-grove', 'pixel-elden', 'pixel-resident', 'pixel-neon', 'pixel-myth', 'pixel-wizard', 'pixel-avengers']);
   for (const key of api.STYLE_KEYS) {
     assert.equal(typeof api.STYLES[key].labelKey, 'string');
     assert.equal(typeof api.STYLES[key].hintKey, 'string');
@@ -642,8 +642,8 @@ test('activeActivity 优先运行中，其次最新', () => {
   assert.equal(api.activeActivity([done]), done);
 });
 
-test('八种皮肤都已注册', () => {
-  assert.deepEqual(api.STYLE_KEYS, ['aurora', 'matrix', 'dino', 'gauge', 'factory', 'deepsea', 'pixel-lab', 'pixel-grove']);
+test('十四种皮肤都已注册', () => {
+  assert.deepEqual(api.STYLE_KEYS, ['aurora', 'matrix', 'dino', 'gauge', 'factory', 'deepsea', 'pixel-lab', 'pixel-grove', 'pixel-elden', 'pixel-resident', 'pixel-neon', 'pixel-myth', 'pixel-wizard', 'pixel-avengers']);
   for (const key of api.STYLE_KEYS) {
     assert.ok(api.STYLES[key], key);
     assert.equal(typeof api.SKINS[key], 'function', key + ' skin');
@@ -961,7 +961,7 @@ test('aurora 浅色/深色、920/800/680 的布局约束', () => {
 
 /* ---- PIXEL-01 engine ---- */
 
-test('pixelViewport 用整数缩放并居中、DPR 封顶 2', () => {
+test('pixelViewport 用半档缩放并居中、DPR 封顶 2', () => {
   const view = api.pixelViewport(240, 32, 520, 64, 3);
   assert.equal(view.scale, 2);
   assert.equal(view.drawWidth, 480);
@@ -980,8 +980,8 @@ test('pixelViewport 窄容器允许小数缩放且不越界', () => {
 test('pixelTextInset 按角色实际位置为文本留出空隙', () => {
   const wide = api.pixelViewport(448, 32, 760, 64, 1);
   const inset760 = api.pixelTextInset(760, wide.offsetX, wide.scale, 298);
-  assert.equal(inset760, 312);
-  assert.ok(760 - inset760 <= 454 - 4);
+  assert.equal(inset760, 275);
+  assert.ok(760 - inset760 <= wide.offsetX + 298 * wide.scale - 4);
 
   const full = api.pixelViewport(448, 32, 920, 64, 1);
   const inset920 = api.pixelTextInset(920, full.offsetX, full.scale, 298);
@@ -1148,7 +1148,7 @@ test('mapPixelEvents 处理 waiting/completed 与轮次重置', () => {
 /* ---- PIXEL-01 demo themes ---- */
 
 test('Pixel Demo 主题注册在引擎注册表中且通过校验', () => {
-  assert.equal(api.PIXEL_THEMES.length, 2);
+  assert.equal(api.PIXEL_THEMES.length, 8);
   for (const theme of api.PIXEL_THEMES) {
     assert.deepEqual(api.validatePixelTheme(theme), { ok: true, errors: [] });
     assert.equal(api.PIXEL_REGISTRY.get(theme.id), theme);

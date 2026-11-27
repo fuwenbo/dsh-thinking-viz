@@ -90,13 +90,14 @@ for (const panel of [760, 920]) {
       const text = document.querySelector('.tv-pixel-text');
       const box = root.getBoundingClientRect();
       const width = Math.round(box.width);
-      const scale = Math.floor(Math.min(width / 448, 64 / 32));
+      const fit = Math.min(width / 448, 64 / 32);
+      const scale = fit >= 1 ? Math.floor(fit * 2) / 2 : fit;
       const offset = Math.floor((width - 448 * scale) / 2);
       const actorX = box.left + offset + 298 * scale;
       const right = text.getBoundingClientRect().right;
       return { width, scale, gap: actorX - right };
     });
-    assert.equal(r.scale, panel === 760 ? 1 : 2);
+    assert.equal(r.scale, panel === 760 ? 1.5 : 2);
     assert.ok(r.gap >= 4, `actor overlap ${(-r.gap).toFixed(1)}px`);
   });
   await framed.page.close();
@@ -128,9 +129,9 @@ await settings.page.evaluate(() => {
   if (button) button.click();
 });
 await settings.page.waitForTimeout(400);
-await check('settings offers eight appearances', async () => {
+await check('settings offers fourteen appearances', async () => {
   const count = await settings.page.evaluate(() => document.querySelectorAll('.tv-pop-grid .tv-choice').length);
-  assert.equal(count, 8);
+  assert.equal(count, 14);
 });
 await settings.page.close();
 

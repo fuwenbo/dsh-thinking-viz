@@ -2,7 +2,7 @@
 
 模型干活的时候，在输入框正上方展开一条**实时思考视图**：正在想的文字、思考的节奏、第几轮第几步、已经调了哪些工具、本轮跑了多久，都是真的；没有思考块可读时如实显示「等待模型」，不拿假数据凑数。0.6.0 起还显示一层**工作活动**：当前正在读取/修改/执行/搜索/测试什么，以及最近 4 条真实工具活动及耗时。
 
-提供八种外观：极光（平静流）、矩阵（全幅数字雨）、小恐龙（像素恐龙字符跑酷）、赛车（追尾视角、双车竞速躲避字符）、机械工坊（像素流水线）、深海探测（声呐与潜艇），以及 1.1.0 起的两个像素主题 Demo——**像素实验室**（PixelLab）与**像素森林**（PixelGrove）。后两者由内置的轻量 Pixel Theme Engine 驱动，用来验证「素材 + 配置 + 真实事件映射」的接入方式；后续的像素主题只需写素材与配置，不改数据层。可跟随系统明暗，也可手动固定浅色/深色。不跑会话时，也能在「插件 → @local/dsh-thinking-viz 详情页」直接改这些设置。1.0.0 起所有外观共用同一套 118px 卡片骨架与 30fps 绘制上限，见 `VISUAL-SPEC.md`。
+提供十四种外观：极光（平静流）、矩阵（全幅数字雨）、小恐龙（像素恐龙字符跑酷）、赛车（追尾视角、双车竞速躲避字符）、机械工坊（像素流水线）、深海探测（声呐与潜艇）、两个引擎 Demo——**像素实验室**（PixelLab）与**像素森林**（PixelGrove），以及 1.2.0 起的六款像素主题：**交界地**（Elden Ring）、**生存协议**（Resident Evil）、**罪恶都市夜**（GTA VI）、**西游神话**（Black Myth）、**魔法学院**（Wizarding World）、**复仇者指挥中心**（Avengers）。像素外观由内置的轻量 Pixel Theme Engine 驱动；后续主题只需写素材与配置，不改数据层。可跟随系统明暗，也可手动固定浅色/深色。不跑会话时，也能在「插件 → @local/dsh-thinking-viz 详情页」直接改这些设置。1.0.0 起所有外观共用同一套 118px 卡片骨架与 30fps 绘制上限，见 `VISUAL-SPEC.md`。
 
 ![矩阵外观：全幅数字雨 + 真实思考文本 + 右侧命令列](docs/matrix.png)
 
@@ -223,7 +223,7 @@ VISUAL-01/02/03 三条分支的改动最后收进当前分支，统一成一套�
 
 ## PIXEL-01：Pixel Theme Engine
 
-1.1.0 在 `client.js` 内加了一层很薄的像素主题引擎：逻辑分辨率画布（整数缩放、DPR≤2、关闭平滑）、六层场景、Sprite Sheet 帧动画、11 类真实事件适配、主题注册表与校验。它不新增依赖、不改会话数据、不影响原有六种皮肤。
+1.1.0 在 `client.js` 内加了一层很薄的像素主题引擎：逻辑分辨率画布（半档缩放、DPR≤2、关闭平滑）、六层场景、Sprite Sheet 帧动画、11 类真实事件适配、主题注册表与校验。它不新增依赖、不改会话数据、不影响原有六种皮肤。1.2.0 起六款主题全部走这套引擎接入。
 
 - 两个可运行 Demo：`pixel-lab` 与 `pixel-grove`，场景 448×32，角色 24×32 四行 sprite sheet，背景 448×32 预渲染；
 - 引擎 API、生命周期与接入示例见 `PIXEL-ENGINE-SPEC.md`；
@@ -231,20 +231,34 @@ VISUAL-01/02/03 三条分支的改动最后收进当前分支，统一成一套�
 - 事件如何从真实 signals 推导、去重与节流规则见 `PIXEL-EVENT-MAPPING.md`；
 - 本轮改动与已知限制见 `PIXEL-CHANGELOG.md`。
 
+### 1.2.0：六款主题（PIXEL-02 → PIXEL-07）
+
+| 外观 | id | 场景 | 角色/主体 | 事件映射 |
+| --- | --- | --- | --- | --- |
+| 交界地 | `pixel-elden` | 雾锁王城、黄金赐福 | 褪色者骑士 | thinking 微光呼吸；工具开始赐福聚集；完成扩散；失败红闪 |
+| 生存协议 | `pixel-resident` | 黑暗实验室、绿色 CRT | 生存者 | 工具开始终端滚动；完成绿灯；失败警报 |
+| 罪恶都市夜 | `pixel-neon` | 霓虹海滨、跑车与 GPS | 跑车 + 驾驶员 | thinking 怠速；工具开始起步；完成落地；失败双闪 |
+| 西游神话 | `pixel-myth` | 雾锁群山、古寺孤灯 | 持杖行者 | thinking 云气；工具开始金光；完成钟声波纹；失败暗红 |
+| 魔法学院 | `pixel-wizard` | 烛光图书馆、翻开的魔法书 | 学徒 | thinking 书页微光；工具开始魔杖亮起；完成星屑；失败暗紫 |
+| 复仇者指挥中心 | `pixel-avengers` | 全息战术地图、能量核心 | 值守指挥官 | thinking 地图扫描；工具开始核心增亮；完成环扩散；失败红警 |
+
+六款主题与两个 Demo 共用 `PIXEL_CLIPS`、`PIXEL_EVENT_MAP` 与 118px 骨架；`themes/<slug>/` 里的 `manifest.json`、`fragment.js`、`mount.js` 记录接入方式，`tools/integrate-theme.mjs` 负责把素材与注册片段注入主线。主题分支仍在 `../dsh-thinking-viz-themes/<slug>` 保留。
+
 ## 结构
 
 | 文件 | 作用 |
 | --- | --- |
-| `client.js` | Client 半边：dock 组件、详情页设置区块、八种皮肤、像素主题引擎、累积/分桶/工具状态与样式 |
+| `client.js` | Client 半边：dock 组件、详情页设置区块、十四种皮肤、像素主题引擎、累积/分桶/工具状态与样式 |
 | `index.js` | Host 半边，空实现（无服务/工具/路由） |
 | `cordis.patch.yml` | bundle 补丁，插入 `@local/dsh-thinking-viz` 一行 |
 | `locale/*.json` | 插件市场里显示的名称与描述 |
 | `test/smoke.mjs` | 纯逻辑与注册测试（`node --test`，93 项） |
-| `test/integration.mjs` | 集成验收：四档宽度、rail、主题、reduced-motion、切换（Playwright，48 项，含两个像素皮肤） |
-| `test/pixel-engine.mjs` | 像素引擎专项：渲染、动画推进、680px、浅色、760/920 文本避让角色、reduced-motion、8 卡设置（Playwright，12 项） |
+| `test/integration.mjs` | 集成验收：四档宽度、rail、主题、reduced-motion、切换（Playwright，96 项，覆盖 11 个皮肤） |
+| `test/pixel-engine.mjs` | 像素引擎专项：渲染、动画推进、680px、浅色、760/920 文本避让角色、reduced-motion、14 卡设置（Playwright，12 项） |
 | `preview/` | 视觉预览工装（真实 React + 假数据），只用于排版自查 |
 | `VISUAL-SPEC.md` | 所有皮肤共用的卡片骨架、断点、主题、性能与数据真实性契约 |
-| `VISUAL-CHANGELOG.md` | 四次视觉迭代的改动、测试与验收状态 |
+| `VISUAL-CHANGELOG.md` | 视觉迭代的改动、测试与验收状态 |
+| `themes/pixel-*/` | 六款主题的素材、manifest、注册片段与主题测试（开发态，不随 npm 包发布） |
 | `PIXEL-*.md` | 像素引擎规格、素材规范、事件映射与变更记录 |
 | `assets/` | 像素素材：`dino-santa.webp` / `dino-runner.png`（恐龙跑者）、`cars/*.png`（911 / F40 / Diablo）、`pixel/*.png`（引擎 Demo 角色/道具/背景） |
 
@@ -256,7 +270,7 @@ node --test test/smoke.mjs
 node test/pixel-engine.mjs   # 需要 preview/build.mjs 先构建
 ```
 
-测试覆盖：默认展开（忽略旧版折叠键）、千分位、尾部截断、跨段拼接、快照重放去重、节奏分桶、真实到达时间记账、阶段判定、轮次归属、工具开始/结束耗时、块拆分、设置归一化/持久化/发布、详情页归属判断、主题解析、八种皮肤注册、折叠读取、两个插槽的注册、缺 `useChat` 时安全降级；工作活动层另测工具分类（含 bash 命令判定）、参数摘要、settled 节点解析、失败标记、callId 去重、跨 turn 清空、当前工作优先级；动画层另测矩阵能量、极光调色、按序取字、工位映射、深潜动作映射与 activeActivity。共 92 项（PIXEL-01 另测注册表校验、主题校验、六层顺序、帧表、11 类事件去重、PixelSkin 单循环与 reduced 静态；VISUAL-01 另测 Matrix 单一定义、事件 extras 传递、中文尾截、英文不拆、真实/装饰隔离、跨 Step 累积、完成/失败、命令列、740 隐藏、CPS 封顶与动画限幅；VISUAL-02 另测 `raceProject` 地平线/底部与宽度缩放、三车道对称、障碍尺寸连续、速度封顶、车辆不越路面且保持 110:87、玩家/对手不重叠、空闲车道、1.55s 提前变道、统一投影与 reduced-motion/障碍上限）。
+测试覆盖：默认展开（忽略旧版折叠键）、千分位、尾部截断、跨段拼接、快照重放去重、节奏分桶、真实到达时间记账、阶段判定、轮次归属、工具开始/结束耗时、块拆分、设置归一化/持久化/发布、详情页归属判断、主题解析、十四种皮肤注册、折叠读取、两个插槽的注册、缺 `useChat` 时安全降级；工作活动层另测工具分类（含 bash 命令判定）、参数摘要、settled 节点解析、失败标记、callId 去重、跨 turn 清空、当前工作优先级；动画层另测矩阵能量、极光调色、按序取字、工位映射、深潜动作映射与 activeActivity。共 93 项（PIXEL-01 另测注册表校验、主题校验、六层顺序、帧表、11 类事件去重、PixelSkin 单循环与 reduced 静态；VISUAL-01 另测 Matrix 单一定义、事件 extras 传递、中文尾截、英文不拆、真实/装饰隔离、跨 Step 累积、完成/失败、命令列、740 隐藏、CPS 封顶与动画限幅；VISUAL-02 另测 `raceProject` 地平线/底部与宽度缩放、三车道对称、障碍尺寸连续、速度封顶、车辆不越路面且保持 110:87、玩家/对手不重叠、空闲车道、1.55s 提前变道、统一投影与 reduced-motion/障碍上限）。
 
 集成测试（VISUAL-04，需要 Playwright 与本机 Chromium）：
 
@@ -265,7 +279,7 @@ node preview/build.mjs
 node test/integration.mjs
 ```
 
-它会在 920/800/680/520 下逐皮肤（含 pixel-lab / pixel-grove）检查 `root/head/body/rail = 118/32/64/22` 与无横向溢出、rail 的 3/+3 与 2/+4、主题切换后 Canvas 重绘、reduced-motion 静止、连续切皮肤只保留一个 Canvas；共 48 项。像素专项另跑 `node test/pixel-engine.mjs`（10 项）。`preview/` 的截图**不是**运行时验证：它用假会话喂真实组件，只检查版式与动效方向。真实 GUI 的页面截图在 1.0.x 曾成功捕获过一次（`preview/out/real-gui-1.0.0.png`）；本轮 PIXEL-01 只做引擎与 Demo，没有重启装配，因此两个像素主题的真实会话显示仍待下一轮验证。
+它会在 920/800/680/520 下逐皮肤（含两个 Demo 与六款主题）检查 `root/head/body/rail = 118/32/64/22` 与无横向溢出、rail 的 3/+3 与 2/+4、主题切换后 Canvas 重绘、reduced-motion 静止、连续切皮肤只保留一个 Canvas；共 96 项。像素专项另跑 `node test/pixel-engine.mjs`（12 项）。`preview/` 的截图**不是**运行时验证：它用假会话喂真实组件，只检查版式与动效方向。真实 GUI 的页面截图在 1.0.x 曾成功捕获过一次（`preview/out/real-gui-1.0.0.png`）；1.2.0 的六款主题仍待重启 DSH 后在真实会话里逐款验收。
 
 ## 边界
 

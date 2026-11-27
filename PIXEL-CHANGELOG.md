@@ -7,6 +7,13 @@
 - 修复 760px 面板（1× 缩放、左右各 156px 黑边）时最后一行压住角色约 48px 的问题；920px 仍保持 8px 间隙。
 - 新增回归：smoke 93 项（`pixelTextInset` 精确值）、像素专项 12 项（760/920 文本与角色间距）。
 
+## 1.2.0 — 六款主题接入（PIXEL-02 → PIXEL-07）
+
+- 六款主题并行开发完成后统一集成到 `client.js`：交界地、生存协议、罪恶都市夜、西游神话、魔法学院、复仇者指挥中心；设置页从 8 项扩到 14 项，外观网格 4 列。
+- 修复 680/760px 整数缩放留下的大面积 letterbox：`pixelViewport` 允许半档缩放（1、1.5、2），`pixelTextInset` 随实际缩放与 offset 计算文本右边界。
+- 测试：smoke 93/93、integration 96 项、pixel-engine 12 项、六份主题测试 6–8 项各自全绿。
+- 已知限制：`completed` 事件在 Dock 卸载前窗口极短，六款主题的完成动画主要靠 `tool_complete`/`answer` 触发验证；520px 下场景细节会被裁到中心。
+
 ## 1.1.0 — PIXEL-01 引擎与两个 Demo
 
 新增：

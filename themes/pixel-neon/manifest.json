@@ -1,0 +1,11 @@
+{
+  "prefix": "PIXEL_NEON_ART",
+  "assets": {
+    "bg": "assets/bg.png",
+    "env": "assets/env.png",
+    "car": "assets/car.png",
+    "char": "assets/char.png",
+    "gps": "assets/gps.png",
+    "prop": "assets/prop.png"
+  }
+}

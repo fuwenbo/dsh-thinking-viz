@@ -46,7 +46,32 @@ const shots = [
   { name: 'factory-narrow', query: 'scene=tools&skin=factory&theme=light&width=520&wait=2600' },
   { name: 'deepsea-narrow', query: 'scene=tools&skin=deepsea&theme=dark&width=520&wait=2600' },
   { name: 'detail-settings', query: 'scene=detail&theme=light' },
-  { name: 'detail-settings-dark', query: 'scene=detail&theme=dark' }
+  { name: 'detail-settings-dark', query: 'scene=detail&theme=dark' },
+  { name: 'pixel-elden-920', query: 'scene=answer&skin=pixel-elden&theme=dark&wait=1500&panel=920&width=1000' },
+  { name: 'pixel-elden-680', query: 'scene=answer&skin=pixel-elden&theme=dark&wait=1500&panel=680&width=800' },
+  { name: 'pixel-elden-520', query: 'scene=answer&skin=pixel-elden&theme=dark&wait=1500&panel=520&width=660' },
+  { name: 'pixel-elden-tools', query: 'scene=tools&skin=pixel-elden&theme=dark&wait=2400&panel=920&width=1000' },
+  { name: 'pixel-resident-920', query: 'scene=answer&skin=pixel-resident&theme=dark&wait=1500&panel=920&width=1000' },
+  { name: 'pixel-resident-680', query: 'scene=answer&skin=pixel-resident&theme=dark&wait=1500&panel=680&width=800' },
+  { name: 'pixel-resident-520', query: 'scene=answer&skin=pixel-resident&theme=dark&wait=1500&panel=520&width=660' },
+  { name: 'pixel-resident-tools', query: 'scene=tools&skin=pixel-resident&theme=dark&wait=2400&panel=920&width=1000' },
+  { name: 'pixel-neon-920', query: 'scene=answer&skin=pixel-neon&theme=dark&wait=1500&panel=920&width=1000' },
+  { name: 'pixel-neon-680', query: 'scene=answer&skin=pixel-neon&theme=dark&wait=1500&panel=680&width=800' },
+  { name: 'pixel-neon-520', query: 'scene=answer&skin=pixel-neon&theme=dark&wait=1500&panel=520&width=660' },
+  { name: 'pixel-neon-tools', query: 'scene=tools&skin=pixel-neon&theme=dark&wait=2400&panel=920&width=1000' },
+  { name: 'pixel-myth-920', query: 'scene=answer&skin=pixel-myth&theme=dark&wait=1500&panel=920&width=1000' },
+  { name: 'pixel-myth-680', query: 'scene=answer&skin=pixel-myth&theme=dark&wait=1500&panel=680&width=800' },
+  { name: 'pixel-myth-520', query: 'scene=answer&skin=pixel-myth&theme=dark&wait=1500&panel=520&width=660' },
+  { name: 'pixel-myth-tools', query: 'scene=tools&skin=pixel-myth&theme=dark&wait=2400&panel=920&width=1000' },
+  { name: 'pixel-wizard-920', query: 'scene=answer&skin=pixel-wizard&theme=dark&wait=1500&panel=920&width=1000' },
+  { name: 'pixel-wizard-680', query: 'scene=answer&skin=pixel-wizard&theme=dark&wait=1500&panel=680&width=800' },
+  { name: 'pixel-wizard-520', query: 'scene=answer&skin=pixel-wizard&theme=dark&wait=1500&panel=520&width=660' },
+  { name: 'pixel-wizard-tools', query: 'scene=tools&skin=pixel-wizard&theme=dark&wait=2400&panel=920&width=1000' },
+  { name: 'pixel-avengers-920', query: 'scene=answer&skin=pixel-avengers&theme=dark&wait=1500&panel=920&width=1000' },
+  { name: 'pixel-avengers-680', query: 'scene=answer&skin=pixel-avengers&theme=dark&wait=1500&panel=680&width=800' },
+  { name: 'pixel-avengers-520', query: 'scene=answer&skin=pixel-avengers&theme=dark&wait=1500&panel=520&width=660' },
+  { name: 'pixel-avengers-tools', query: 'scene=tools&skin=pixel-avengers&theme=dark&wait=2400&panel=920&width=1000' },
+  { name: 'settings-fourteen', query: 'scene=thinking&skin=aurora&theme=light&settings=1' }
 ];
 
 const only = process.argv[2];

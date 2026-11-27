@@ -1,8 +1,20 @@
 {
   "meta": {
     "title": "Thinking visualiser",
-    "description": "While the model works, show the real reasoning stream, current activity and tool trail above the composer; eight skins (aurora, matrix, dino, race, factory, deep sea, pixel lab, pixel grove) and theme are configurable from the plugin detail page."
+    "description": "While the model works, show the real reasoning stream, current activity and tool trail above the composer; fourteen skins (aurora, matrix, dino, race, factory, deep sea, pixel lab, pixel grove, Lands Between, Survival Protocol, Vice City Nights, Journey to the West, Wizarding Academy, Avengers Command) and theme are configurable from the plugin detail page."
   },
   "race.read": "LIVE THINKING",
-  "pixel.live": "LIVE PIXEL"
+  "pixel.live": "LIVE PIXEL",
+  "style.pixel-elden": "The Lands Between",
+  "style.pixel-elden.hint": "A knight rests at a site of grace beneath a broken castle",
+  "style.pixel-resident": "Survival Protocol",
+  "style.pixel-resident.hint": "Dark lab terminal with a survivor and green CRT status",
+  "style.pixel-neon": "Vice City Nights",
+  "style.pixel-neon.hint": "Neon boulevard at night: the car pulls away when a tool starts and brakes when it lands. The GPS is a stage meter, never a real position.",
+  "style.pixel-myth": "Journey to the West",
+  "style.pixel-myth.hint": "Misty peaks, an old temple, a staff-bearing pilgrim",
+  "style.pixel-wizard": "Wizarding Academy",
+  "style.pixel-wizard.hint": "A candlelit library: apprentice, grimoire, gothic window and a wand that answers real tool calls.",
+  "style.pixel-avengers": "Avengers Command",
+  "style.pixel-avengers.hint": "Holographic tactical map, energy core and a lone commander on watch."
 }
