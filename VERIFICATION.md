@@ -218,9 +218,21 @@ node --test test/smoke.mjs    # 45/45 通过
 - 预览：`preview/out/` 全量重拍无 pageerror；关键图为 `aurora-920/800/680/520`、`aurora-thinking`（浅色）、`aurora-waiting`、`matrix-920/680/520/light/tools`、`gauge-920/680/520/light/tools/waiting`、`rail-many-920/680`。
 - 文档与版本：README 增 VISUAL-04，新增 `VISUAL-SPEC.md`、`VISUAL-CHANGELOG.md`；`package.json` 1.0.0；分支 `visual-03-aurora` 提交后快进合入 `main`。
 
+### 真实 DSH 验证（2026-11-27 08:49）
+
+- 版本：`package.json` 1.0.0，`client.js` mtime 2026-11-26 18:55；DSH 主进程 19377 启动于 2026-11-27 08:48:33，GUI `http://127.0.0.1:59430`，确认已加载新 bundle。
+- 证据：`screencapture -x -l7474 /tmp/dsh-window.png` 成功，截图存 `preview/out/real-gui-1.0.0.png`；截图窗口标题为当前会话，面板出现在输入框正上方。
+- 截图中所见（Matrix 皮肤，真实会话）：
+  - Header：「正在操作 bash」+ 第 34 轮 · 第 5 步 + 58.5s + 120.0 字符/秒；右侧实时点、设置、折叠入口。
+  - 终端窗：真实思考文本两行，最新行 `Let me capture and inspect.` 高亮并带光标。
+  - 命令列：`bash · screencapture -x -L…`、`bash · ls -lt ~/Library/Lo…`、`compress · m05760-m05792 V…`，均为本会话真实工具调用，非假数据。
+  - 面板宽度与输入框对齐，整体高度约 118px，未压住上方聊天内容。
+- 观察项：展示 CPS 在高速流式时到达 120.0 上限（展示值封顶，符合规格中的异常处理；若希望显示「120+」可再调）。
+- 说明：本次只覆盖 Matrix 皮肤的连续工具状态；六皮肤四状态矩阵尚未逐张补齐。
+
 ### 未完成 / 限制
 
-- 真实 DSH 会话的四状态截图（连续思考、连续工具、等待、最终回答）仍未完成：当前 GUI 返回 401，窗口截图被 macOS 屏幕录制权限挡住；无法在不绕过认证的前提下补图，本报告不声称已完成真实会话验收。
+- 六皮肤 × 四状态（连续思考、连续工具、等待、最终回答）的真实截图矩阵尚未补齐：已完成其中 1 张（Matrix/连续工具）。后续可让用户切换皮肤后逐张补，或写脚本点击切换。
 - 性能数据来自 headless + 假会话；真实会话的 CPU/GPU、长会话内存增长需要在用户机器上观察。
 - 520px 下 header 只有阶段、chip、设置与折叠；耗时与 cps 按设计隐藏，未提供悬浮提示。
 - 六皮肤在 680px 左右的构图都经过截图检查，但未做 1px 级像素回归；后续改样式时以 `VISUAL-SPEC.md` 的断点与高度为准。
