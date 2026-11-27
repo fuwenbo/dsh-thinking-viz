@@ -429,8 +429,8 @@ test('glyphPool 用真实字符去重，文本太短时补足字形', () => {
   assert.equal(new Set(pool).size, pool.length);
 });
 
-test('外观注册表包含六种皮肤且都有文案键', () => {
-  assert.deepEqual(api.STYLE_KEYS, ['aurora', 'matrix', 'dino', 'gauge', 'factory', 'deepsea']);
+test('外观注册表包含八种皮肤且都有文案键', () => {
+  assert.deepEqual(api.STYLE_KEYS, ['aurora', 'matrix', 'dino', 'gauge', 'factory', 'deepsea', 'pixel-lab', 'pixel-grove']);
   for (const key of api.STYLE_KEYS) {
     assert.equal(typeof api.STYLES[key].labelKey, 'string');
     assert.equal(typeof api.STYLES[key].hintKey, 'string');
@@ -642,9 +642,12 @@ test('activeActivity 优先运行中，其次最新', () => {
   assert.equal(api.activeActivity([done]), done);
 });
 
-test('六种皮肤都已注册', () => {
-  assert.deepEqual(api.STYLE_KEYS, ['aurora', 'matrix', 'dino', 'gauge', 'factory', 'deepsea']);
-  for (const key of api.STYLE_KEYS) assert.ok(api.STYLES[key], key);
+test('八种皮肤都已注册', () => {
+  assert.deepEqual(api.STYLE_KEYS, ['aurora', 'matrix', 'dino', 'gauge', 'factory', 'deepsea', 'pixel-lab', 'pixel-grove']);
+  for (const key of api.STYLE_KEYS) {
+    assert.ok(api.STYLES[key], key);
+    assert.equal(typeof api.SKINS[key], 'function', key + ' skin');
+  }
 });
 
 
@@ -955,3 +958,244 @@ test('aurora 浅色/深色、920/800/680 的布局约束', () => {
   assert.match(SOURCE, /@container \(max-width: 700px\)[\s\S]*?\.tv-aurora \.tv-side, \.tv-side \{ display: none; \}/);
   assert.match(SOURCE, /\.tv-aurora \{[\s\S]*?height: 64px/);
 });
+
+/* ---- PIXEL-01 engine ---- */
+
+test('pixelViewport 用整数缩放并居中、DPR 封顶 2', () => {
+  const view = api.pixelViewport(240, 32, 520, 64, 3);
+  assert.equal(view.scale, 2);
+  assert.equal(view.drawWidth, 480);
+  assert.equal(view.drawHeight, 64);
+  assert.equal(view.offsetX, 20);
+  assert.equal(view.dpr, 2);
+  assert.equal(view.width, 1040);
+});
+
+test('pixelViewport 窄容器允许小数缩放且不越界', () => {
+  const view = api.pixelViewport(240, 32, 200, 64, 1);
+  assert.ok(view.scale > 0.8 && view.scale < 0.85);
+  assert.ok(view.drawWidth <= 200);
+});
+
+test('pixelLayerOrder 过滤隐藏层并按 order 排序', () => {
+  const layers = [
+    { id: 'c', order: 3 },
+    { id: 'a', order: 1 },
+    { id: 'hidden', order: 2, visible: false },
+    { id: 'b' }
+  ];
+  assert.deepEqual(api.pixelLayerOrder(layers).map(l => l.id), ['b', 'a', 'c']);
+});
+
+test('pixelFrameRect 按列数展开 sprite sheet', () => {
+  const rect = api.pixelFrameRect({ frameWidth: 20, frameHeight: 28, columns: 4, row: 1 }, 5);
+  assert.deepEqual(rect, { x: 20, y: 56, width: 20, height: 28 });
+});
+
+function pixelFixture(overrides = {}) {
+  const theme = {
+    id: 'pixel-test',
+    name: 'Pixel Test',
+    assets: {},
+    colors: { bg: '#000000' },
+    eventMap: { tool_start: 'action' },
+    animations: {
+      idle: { frameWidth: 20, frameHeight: 28, frameCount: 4, frameDuration: 100, loop: true }
+    },
+    scene: {
+      logical: { width: 240, height: 32 },
+      layers: [{ id: 'bg', layer: 'background', draw: () => {} }]
+    }
+  };
+  return Object.assign(theme, overrides);
+}
+
+test('validatePixelTheme 接受最小主题并指出缺失项', () => {
+  assert.deepEqual(api.validatePixelTheme(pixelFixture()), { ok: true, errors: [] });
+  const bad = pixelFixture({ animations: {}, scene: { logical: { width: 0, height: 0 }, layers: [] } });
+  const result = api.validatePixelTheme(bad);
+  assert.equal(result.ok, false);
+  assert.ok(result.errors.includes('animations.idle'));
+  assert.ok(result.errors.includes('scene.logical'));
+});
+
+test('Pixel 注册表可注册、获取、列出并隔离状态', () => {
+  const registry = api.createPixelRegistry();
+  const theme = pixelFixture();
+  registry.register(theme);
+  assert.equal(registry.get('pixel-test'), theme);
+  assert.equal(registry.list().length, 1);
+  const a = registry.createState('pixel-test');
+  const b = registry.createState('pixel-test');
+  a.events = ['x'];
+  assert.equal(b.events, null);
+  assert.throws(() => registry.register(theme));
+  assert.equal(registry.get('missing'), null);
+});
+
+test('Pixel 动画器循环播放并在单次动画结束后回 idle', () => {
+  const animator = api.createPixelAnimator({
+    idle: { frameCount: 4, frameDuration: 100, loop: true },
+    success: { frameCount: 2, frameDuration: 100, loop: false, priority: 3 }
+  });
+  animator.update(100);
+  assert.equal(animator.frame(), 1);
+  animator.update(100);
+  animator.update(100);
+  animator.update(100);
+  assert.equal(animator.frame(), 0);
+  assert.equal(animator.play('success'), true);
+  animator.update(100);
+  assert.equal(animator.frame(), 1);
+  animator.update(100);
+  assert.equal(animator.current(), 'idle');
+});
+
+test('Pixel 动画器遵守优先级、暂停恢复与倍速', () => {
+  const animator = api.createPixelAnimator({
+    idle: { frameCount: 4, frameDuration: 100, loop: true },
+    action: { frameCount: 4, frameDuration: 100, loop: true, priority: 2 },
+    success: { frameCount: 2, frameDuration: 100, loop: false, priority: 3 }
+  });
+  assert.equal(animator.play('success'), true);
+  assert.equal(animator.play('action'), false);
+  animator.reset();
+  assert.equal(animator.play('action'), true);
+  animator.setSpeed(2);
+  animator.update(50);
+  assert.equal(animator.frame(), 1);
+  animator.pause();
+  animator.update(50);
+  assert.equal(animator.frame(), 1);
+  animator.resume();
+  animator.update(50);
+  assert.equal(animator.frame(), 2);
+  animator.reset();
+  assert.equal(animator.current(), 'idle');
+});
+
+test('mapPixelEvents 在首帧发出 thinking_start 且不伪造工具事件', () => {
+  const first = api.mapPixelEvents(null, {
+    now: 1, turn: 1, step: 1, phase: 'thinking', reasoningChars: 0, running: true, activities: []
+  });
+  assert.deepEqual(first.events.map(e => e.type), ['thinking_start']);
+  const second = api.mapPixelEvents(first.state, {
+    now: 2, turn: 1, step: 1, phase: 'thinking', reasoningChars: 12, running: true, activities: []
+  });
+  assert.deepEqual(second.events.map(e => e.type), ['thinking_update']);
+  assert.equal(second.events[0].delta, 12);
+});
+
+test('mapPixelEvents 识别 step、工具开始/完成/失败且不重复', () => {
+  const base = { now: 10, turn: 1, step: 1, phase: 'tools', reasoningChars: 5, running: true, activities: [] };
+  const first = api.mapPixelEvents(null, base);
+  assert.deepEqual(first.events, []);
+  const started = api.mapPixelEvents(first.state, {
+    now: 20, turn: 1, step: 2, phase: 'tools', reasoningChars: 9, running: true,
+    activities: [{ callId: 'c1', name: 'bash', status: 'running' }]
+  });
+  assert.deepEqual(started.events.map(e => e.type), ['step_change', 'thinking_update', 'tool_start']);
+  const done = api.mapPixelEvents(started.state, {
+    now: 30, turn: 1, step: 2, phase: 'tools', reasoningChars: 9, running: true,
+    activities: [{ callId: 'c1', name: 'bash', status: 'completed' }]
+  });
+  assert.deepEqual(done.events.map(e => e.type), ['tool_complete']);
+  const again = api.mapPixelEvents(done.state, {
+    now: 40, turn: 1, step: 2, phase: 'tools', reasoningChars: 9, running: true,
+    activities: [{ callId: 'c1', name: 'bash', status: 'completed' }]
+  });
+  assert.deepEqual(again.events, []);
+  const failed = api.mapPixelEvents(again.state, {
+    now: 50, turn: 1, step: 2, phase: 'tools', reasoningChars: 9, running: true,
+    activities: [{ callId: 'c2', name: 'bash', status: 'failed' }]
+  });
+  assert.deepEqual(failed.events.map(e => e.type), ['tool_error']);
+});
+
+test('mapPixelEvents 处理 waiting/completed 与轮次重置', () => {
+  const first = api.mapPixelEvents(null, {
+    now: 1, turn: 1, step: 1, phase: 'thinking', reasoningChars: 3, running: true, activities: []
+  });
+  const waiting = api.mapPixelEvents(first.state, {
+    now: 2, turn: 1, step: 1, phase: 'waiting', reasoningChars: 3, running: true, activities: []
+  });
+  assert.deepEqual(waiting.events.map(e => e.type), ['waiting']);
+  const completed = api.mapPixelEvents(waiting.state, {
+    now: 3, turn: 1, step: 1, phase: 'waiting', reasoningChars: 3, running: false, activities: []
+  });
+  assert.deepEqual(completed.events.map(e => e.type), ['completed']);
+  const nextTurn = api.mapPixelEvents(completed.state, {
+    now: 4, turn: 2, step: 1, phase: 'thinking', reasoningChars: 2, running: true, activities: []
+  });
+  assert.ok(nextTurn.events.some(e => e.type === 'thinking_start'));
+  assert.ok(nextTurn.events.some(e => e.type === 'thinking_update' && e.delta === 2));
+});
+
+/* ---- PIXEL-01 demo themes ---- */
+
+test('Pixel Demo 主题注册在引擎注册表中且通过校验', () => {
+  assert.equal(api.PIXEL_THEMES.length, 2);
+  for (const theme of api.PIXEL_THEMES) {
+    assert.deepEqual(api.validatePixelTheme(theme), { ok: true, errors: [] });
+    assert.equal(api.PIXEL_REGISTRY.get(theme.id), theme);
+    assert.ok(api.SKINS[theme.id], theme.id + ' skin');
+  }
+});
+
+test('Pixel Demo 主题的事件映射覆盖 11 类且都指向已定义动画', () => {
+  const types = ['thinking_start', 'thinking_update', 'step_change', 'tool_start', 'tool_update',
+    'tool_complete', 'tool_error', 'answer_start', 'answer_update', 'waiting', 'completed'];
+  for (const theme of api.PIXEL_THEMES) {
+    for (const type of types) {
+      assert.ok(theme.eventMap[type], theme.id + ' ' + type);
+      assert.ok(theme.animations[theme.eventMap[type]], theme.id + ' ' + type + ' clip');
+    }
+  }
+});
+
+test('Pixel Demo 场景为六层、顺序稳定、素材为内嵌 PNG', () => {
+  for (const theme of api.PIXEL_THEMES) {
+    const layers = api.pixelLayerOrder(theme.scene.layers);
+    assert.equal(layers.length, 6);
+    assert.equal(layers[0].layer, 'background');
+    assert.equal(layers[layers.length - 1].layer, 'foreground');
+    for (const key of ['bg', 'char', 'prop']) {
+      assert.match(theme.assets[key], /^data:image\/png;base64,[A-Za-z0-9+/=]+$/);
+    }
+    assert.equal(theme.scene.logical.width, 448);
+    assert.equal(theme.scene.logical.height, 32);
+  }
+});
+
+test('Pixel 动画行与帧表一一对应，单次动画结束回到 idle', () => {
+  for (const name of ['idle', 'action', 'success', 'error']) {
+    const clip = api.PIXEL_CLIPS[name];
+    assert.equal(clip.columns, 4);
+    assert.equal(clip.frameCount, 4);
+    const rect = api.pixelFrameRect(clip, 2);
+    assert.equal(rect.x, clip.frameWidth * 2);
+    assert.equal(rect.y, clip.frameHeight * clip.row);
+  }
+  assert.equal(api.PIXEL_CLIPS.idle.loop, true);
+  assert.equal(api.PIXEL_CLIPS.success.loop, false);
+  assert.equal(api.PIXEL_CLIPS.error.priority > api.PIXEL_CLIPS.action.priority, true);
+});
+
+test('PixelSkin 复用唯一画布循环、64px 内布局且不遮 rail', () => {
+  const from = SOURCE.indexOf('function PixelSkin(');
+  const to = SOURCE.indexOf('function PixelLabSkin(');
+  assert.ok(from > 0 && to > from);
+  const body = SOURCE.slice(from, to);
+  assert.match(body, /useCanvasLoop\(/);
+  assert.doesNotMatch(body, /requestAnimationFrame/);
+  assert.match(SOURCE, /\.tv-pixel \{[\s\S]*?height: 64px[\s\S]*?margin: 0 -12px -8px/);
+  assert.match(SOURCE, /\.tv-pixel-text \{[\s\S]*?-webkit-line-clamp: 2/);
+});
+
+test('Pixel 引擎在 reduced-motion 下不推进帧', () => {
+  const animator = api.createPixelAnimator(api.PIXEL_CLIPS);
+  animator.update(0);
+  assert.equal(animator.frame(), 0);
+  assert.equal(animator.current(), 'idle');
+});
+

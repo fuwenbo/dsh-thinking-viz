@@ -12,8 +12,9 @@ import { chromium } from '/Users/fuwenbo/.dsh/profiles/desktop/node_modules/play
 
 const HARNESS = 'file://' + fileURLToPath(new URL('../preview/harness.html', import.meta.url));
 const CHROME = '/Users/fuwenbo/Library/Caches/ms-playwright/chromium_headless_shell-1208/chrome-headless-shell-mac-arm64/chrome-headless-shell';
-const SKINS = ['aurora', 'matrix', 'gauge'];
-const CANVAS = { aurora: '.tv-aurora-bg', matrix: '.tv-matrix canvas', gauge: '.tv-race-stage canvas' };
+const SKINS = ['aurora', 'matrix', 'gauge', 'pixel-lab', 'pixel-grove'];
+const CANVAS = { aurora: '.tv-aurora-bg', matrix: '.tv-matrix canvas', gauge: '.tv-race-stage canvas', 'pixel-lab': '.tv-pixel canvas', 'pixel-grove': '.tv-pixel canvas' };
+const THEME_SKINS = ['aurora', 'matrix', 'gauge'];
 
 const browser = await chromium.launch({ headless: true, executablePath: CHROME, args: ['--no-sandbox'] });
 let passed = 0;
@@ -109,7 +110,7 @@ for (const [panel, expectedActs, expectedMore] of [[920, 3, '+3'], [680, 2, '+4'
 }
 
 /* 8-10: theme switch repaints the canvas (aurora / matrix / gauge). */
-for (const skin of SKINS) {
+for (const skin of THEME_SKINS) {
   const { page } = await open(`scene=thinking&skin=${skin}&theme=dark&panel=920&width=1000`, { wait: 1200 });
   const canvas = page.locator(CANVAS[skin]).first();
   const before = digest(await canvas.screenshot());

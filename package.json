@@ -1,9 +1,9 @@
 {
   "name": "@local/dsh-thinking-viz",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
-  "description": "Live thinking panel for DSH conversations: aurora, matrix, dino, racing, factory and deep-sea skins driven by real session data.",
+  "description": "Live thinking panel for DSH conversations: aurora, matrix, dino, racing, factory, deep-sea plus a pixel theme engine with two demo themes, all driven by real session data.",
   "license": "MIT",
   "icon": "./icon.svg",
   "exports": {
@@ -18,7 +18,13 @@
     "cordis.patch.yml",
     "locale/*.json",
     "icon.svg",
-    "README.md"
+    "README.md",
+    "PIXEL-ENGINE-SPEC.md",
+    "PIXEL-ASSET-GUIDE.md",
+    "PIXEL-EVENT-MAPPING.md",
+    "PIXEL-CHANGELOG.md",
+    "VISUAL-SPEC.md",
+    "VISUAL-CHANGELOG.md"
   ],
   "dsh": {
     "bundle": {

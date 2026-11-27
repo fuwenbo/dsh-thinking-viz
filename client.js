@@ -150,9 +150,11 @@ window.__ModuleLoader__.load({
       dino: { labelKey: 'style.dino', hintKey: 'style.dino.hint' },
       gauge: { labelKey: 'style.gauge', hintKey: 'style.gauge.hint' },
       factory: { labelKey: 'style.factory', hintKey: 'style.factory.hint' },
-      deepsea: { labelKey: 'style.deepsea', hintKey: 'style.deepsea.hint' }
+      deepsea: { labelKey: 'style.deepsea', hintKey: 'style.deepsea.hint' },
+      'pixel-lab': { labelKey: 'style.pixel-lab', hintKey: 'style.pixel-lab.hint' },
+      'pixel-grove': { labelKey: 'style.pixel-grove', hintKey: 'style.pixel-grove.hint' }
     };
-    const STYLE_KEYS = ['aurora', 'matrix', 'dino', 'gauge', 'factory', 'deepsea'];
+    const STYLE_KEYS = ['aurora', 'matrix', 'dino', 'gauge', 'factory', 'deepsea', 'pixel-lab', 'pixel-grove'];
     const THEMES = ['auto', 'light', 'dark'];
     const DEFAULT_SETTINGS = { style: 'aurora', theme: 'auto', tools: true };
 
@@ -200,6 +202,11 @@ window.__ModuleLoader__.load({
         'style.factory.hint': 'Pixel production line',
         'style.deepsea': 'Deep sea',
         'style.deepsea.hint': 'Sonar dive',
+        'style.pixel-lab': 'Pixel Lab',
+        'style.pixel-lab.hint': 'Engine demo',
+        'style.pixel-grove': 'Pixel Grove',
+        'style.pixel-grove.hint': 'Camp demo',
+        'pixel.live': 'LIVE PIXEL',
         'unit.cps': 'char/s',
         'unit.sec': 's',
         'gauge.gear': 'Step',
@@ -277,6 +284,11 @@ window.__ModuleLoader__.load({
         'style.factory.hint': '像素流水线',
         'style.deepsea': '深海探测',
         'style.deepsea.hint': '声呐下潜',
+        'style.pixel-lab': '像素实验室',
+        'style.pixel-lab.hint': '引擎演示',
+        'style.pixel-grove': '像素森林',
+        'style.pixel-grove.hint': '篝火演示',
+        'pixel.live': '像素实况',
         'unit.cps': '字符/秒',
         'unit.sec': '秒',
         'gauge.gear': '步',
@@ -1094,6 +1106,69 @@ window.__ModuleLoader__.load({
 .tv-root[data-skin='factory'] .tv-orb i { border-radius: 1px; }
 .tv-root[data-skin='deepsea'] .tv-orb i { border-color: #63e6d2; }
 
+
+/* ---------- pixel theme engine (PIXEL-01) ---------- */
+.tv-pixel {
+  position: relative;
+  height: 64px;
+  margin: 0 -12px -8px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #070b14;
+}
+.tv-pixel canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+.tv-pixel-scrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(4, 7, 12, 0.88) 0%, rgba(4, 7, 12, 0.58) 40%, rgba(4, 7, 12, 0) 72%),
+    linear-gradient(0deg, rgba(4, 7, 12, 0.62) 0%, rgba(4, 7, 12, 0) 46%);
+}
+.tv-pixel-text {
+  position: absolute;
+  left: 12px;
+  right: 34%;
+  bottom: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  pointer-events: none;
+}
+.tv-pixel-tag {
+  font-family: var(--tv-font-mono);
+  font-size: 8px;
+  line-height: 9px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(160, 196, 240, 0.72);
+}
+.tv-pixel-line {
+  margin: 0;
+  font-size: 10.5px;
+  line-height: 14px;
+  color: rgba(228, 240, 255, 0.9);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.tv-pixel-fresh { color: #ffe6a8; }
+.tv-root[data-skin^='pixel-']::before { display: none; }
+.tv-root[data-skin^='pixel-'] .tv-orb i { border-radius: 1px; }
+@container (max-width: 640px) {
+  .tv-pixel-text { right: 8px; bottom: 4px; }
+  .tv-pixel-line { font-size: 10px; line-height: 13px; }
+}
+
 /* ---------- settings ---------- */
 .tv-pop {
   margin: 0 12px 9px;
@@ -1114,7 +1189,7 @@ window.__ModuleLoader__.load({
 .tv-pop-label + .tv-pop-label { margin-top: 10px; }
 .tv-pop-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 5px;
 }
 @container (max-width: 740px) {
@@ -2515,7 +2590,7 @@ window.__ModuleLoader__.load({
         var lastPaint = 0;
         var paint = function () {
           var current = liveRef.current;
-          if (!current || !canvas.isConnected) return;
+          if (!current || !canvas.isConnected || document.hidden) return;
           var reduced = prefersReduced();
           var stamp = Date.now();
           /* One shared 30fps ceiling for every skin canvas. */
@@ -2548,6 +2623,676 @@ window.__ModuleLoader__.load({
       } catch (error) {
         return false;
       }
+    }
+
+    /* ==== pixel theme engine (PIXEL-01) ==== */
+
+    const PIXEL_LAYERS = ['background', 'environment', 'character', 'props', 'effects', 'foreground'];
+
+    function pixelViewport(logicalWidth, logicalHeight, cssWidth, cssHeight, dpr) {
+      const lw = Math.max(1, Math.floor(Number(logicalWidth) || 0));
+      const lh = Math.max(1, Math.floor(Number(logicalHeight) || 0));
+      const cw = Math.max(1, Math.round(Number(cssWidth) || 0));
+      const ch = Math.max(1, Math.round(Number(cssHeight) || 0));
+      const ratio = Math.min(2, Math.max(1, Number(dpr) || 1));
+      const fit = Math.min(cw / lw, ch / lh);
+      const scale = fit >= 1 ? Math.max(1, Math.floor(fit)) : fit;
+      const drawWidth = Math.max(1, Math.round(lw * scale));
+      const drawHeight = Math.max(1, Math.round(lh * scale));
+      return {
+        logicalWidth: lw, logicalHeight: lh,
+        cssWidth: cw, cssHeight: ch,
+        width: Math.max(1, Math.floor(cw * ratio)),
+        height: Math.max(1, Math.floor(ch * ratio)),
+        dpr: ratio, scale: scale,
+        drawWidth: drawWidth, drawHeight: drawHeight,
+        offsetX: Math.floor((cw - drawWidth) / 2),
+        offsetY: Math.floor((ch - drawHeight) / 2)
+      };
+    }
+
+    function pixelLayerOrder(layers) {
+      const list = Array.isArray(layers) ? layers : [];
+      const picked = [];
+      for (let i = 0; i < list.length; i += 1) {
+        const layer = list[i];
+        if (!layer || layer.visible === false) continue;
+        picked.push(layer);
+      }
+      picked.sort(function (a, b) {
+        const ao = typeof a.order === 'number' ? a.order : 0;
+        const bo = typeof b.order === 'number' ? b.order : 0;
+        return ao - bo;
+      });
+      return picked;
+    }
+
+    function pixelFrameRect(animation, frame) {
+      if (!animation) return { x: 0, y: 0, width: 1, height: 1 };
+      const columns = Math.max(1, Math.floor(animation.columns || animation.frameCount || 1));
+      const frameWidth = Math.max(1, Math.floor(animation.frameWidth || 1));
+      const frameHeight = Math.max(1, Math.floor(animation.frameHeight || 1));
+      const index = Math.max(0, Math.floor(frame || 0));
+      return {
+        x: (index % columns) * frameWidth,
+        y: (Math.floor(index / columns) + (animation.row || 0)) * frameHeight,
+        width: frameWidth,
+        height: frameHeight
+      };
+    }
+
+    function validatePixelTheme(theme) {
+      const errors = [];
+      if (!theme || typeof theme !== 'object') return { ok: false, errors: ['theme'] };
+      if (typeof theme.id !== 'string' || theme.id === '') errors.push('id');
+      if (typeof theme.name !== 'string' || theme.name === '') errors.push('name');
+      const scene = theme.scene;
+      if (!scene || typeof scene !== 'object') {
+        errors.push('scene');
+      } else {
+        const logical = scene.logical || {};
+        if (!(Number(logical.width) > 0) || !(Number(logical.height) > 0)) errors.push('scene.logical');
+        if (!Array.isArray(scene.layers)) {
+          errors.push('scene.layers');
+        } else {
+          scene.layers.forEach(function (layer, index) {
+            const where = 'scene.layers[' + index + ']';
+            if (!layer || typeof layer.id !== 'string') errors.push(where + '.id');
+            if (!layer || PIXEL_LAYERS.indexOf(layer.layer) < 0) errors.push(where + '.layer');
+            if (!layer || typeof layer.draw !== 'function') errors.push(where + '.draw');
+          });
+        }
+      }
+      const animations = theme.animations;
+      if (!animations || typeof animations !== 'object') {
+        errors.push('animations');
+      } else {
+        if (!animations.idle) errors.push('animations.idle');
+        Object.keys(animations).forEach(function (key) {
+          const clip = animations[key];
+          const where = 'animations.' + key;
+          if (!clip || typeof clip !== 'object') { errors.push(where); return; }
+          if (!(Number(clip.frameWidth) > 0)) errors.push(where + '.frameWidth');
+          if (!(Number(clip.frameHeight) > 0)) errors.push(where + '.frameHeight');
+          if (!(Number(clip.frameCount) > 0)) errors.push(where + '.frameCount');
+          if (!(Number(clip.frameDuration) > 0)) errors.push(where + '.frameDuration');
+        });
+      }
+      if (!theme.eventMap || typeof theme.eventMap !== 'object') errors.push('eventMap');
+      if (!theme.assets || typeof theme.assets !== 'object') errors.push('assets');
+      if (!theme.colors || typeof theme.colors !== 'object') errors.push('colors');
+      return { ok: errors.length === 0, errors: errors };
+    }
+
+    function createPixelRegistry() {
+      const themes = new Map();
+      return {
+        register: function (theme) {
+          const check = validatePixelTheme(theme);
+          if (!check.ok) throw new Error('invalid pixel theme: ' + check.errors.join(', '));
+          if (themes.has(theme.id)) throw new Error('duplicate pixel theme: ' + theme.id);
+          themes.set(theme.id, theme);
+          return theme;
+        },
+        get: function (id) {
+          return themes.get(id) || null;
+        },
+        has: function (id) {
+          return themes.has(id);
+        },
+        list: function () {
+          return Array.from(themes.values());
+        },
+        validate: validatePixelTheme,
+        createState: function (id) {
+          const theme = themes.get(id);
+          if (!theme) return null;
+          return { themeId: id, startedAt: 0, events: null, lastEvent: null };
+        }
+      };
+    }
+
+    function createPixelAnimator(animations) {
+      const clips = animations || {};
+      const first = clips.idle ? 'idle' : Object.keys(clips)[0];
+      const state = { clip: first, frame: 0, elapsed: 0, paused: false, speed: 1, done: false };
+      const animator = {
+        state: state,
+        play: function (id, options) {
+          const next = clips[id];
+          if (!next) return false;
+          const force = !!(options && options.force);
+          if (!force) {
+            if (state.clip === id && !state.done) return false;
+            const current = clips[state.clip];
+            const currentPriority = current && typeof current.priority === 'number' ? current.priority : 0;
+            const nextPriority = typeof next.priority === 'number' ? next.priority : 0;
+            if (nextPriority < currentPriority) return false;
+          }
+          state.clip = id;
+          state.frame = 0;
+          state.elapsed = 0;
+          state.done = false;
+          return true;
+        },
+        update: function (deltaMs) {
+          const clip = clips[state.clip];
+          if (!clip || state.paused) return;
+          const dt = Math.max(0, Number(deltaMs) || 0);
+          const speed = state.speed * (typeof clip.speed === 'number' ? clip.speed : 1);
+          const frameDuration = Math.max(16, Number(clip.frameDuration) || 120);
+          state.elapsed += dt * speed;
+          let guard = 0;
+          while (state.elapsed >= frameDuration && guard < 8) {
+            guard += 1;
+            state.elapsed -= frameDuration;
+            const total = Math.max(1, Math.floor(clip.frameCount));
+            if (state.frame + 1 < total) {
+              state.frame += 1;
+            } else if (clip.loop !== false) {
+              state.frame = 0;
+            } else {
+              state.done = true;
+              if (typeof animator.onEnd === 'function') animator.onEnd(state.clip, clip);
+              if (clip.next && clips[clip.next]) animator.play(clip.next, { force: true });
+              else animator.play('idle', { force: true });
+              break;
+            }
+          }
+        },
+        pause: function () { state.paused = true; },
+        resume: function () { state.paused = false; },
+        setSpeed: function (value) { state.speed = Math.max(0.1, Math.min(4, Number(value) || 1)); },
+        current: function () { return state.clip; },
+        frame: function () { return state.frame; },
+        finished: function () { return state.done; },
+        reset: function () { state.clip = first; state.frame = 0; state.elapsed = 0; state.done = false; state.paused = false; state.speed = 1; }
+      };
+      return animator;
+    }
+
+    function pixelEventState() {
+      return {
+        turn: 0, step: 0, phase: '', reasoning: 0, answer: 0,
+        running: false, calls: {}, seenStart: 0, seenDone: 0, seenFail: 0
+      };
+    }
+
+    function mapPixelEvents(previous, next) {
+      const state = previous
+        ? {
+          turn: previous.turn, step: previous.step, phase: previous.phase,
+          reasoning: previous.reasoning, answer: previous.answer, running: previous.running,
+          calls: Object.assign({}, previous.calls), seenStart: previous.seenStart,
+          seenDone: previous.seenDone, seenFail: previous.seenFail
+        }
+        : pixelEventState();
+      const events = [];
+      const now = Number(next && next.now) || 0;
+      const push = function (type, extra) {
+        const event = Object.assign({ type: type, at: now }, extra || {});
+        events.push(event);
+        return event;
+      };
+      if (!next) return { state: state, events: events };
+
+      const turn = Number(next.turn) || 0;
+      const step = Number(next.step) || 0;
+      const phase = typeof next.phase === 'string' ? next.phase : '';
+      const reasoning = Math.max(0, Number(next.reasoningChars) || 0);
+      const answer = Math.max(0, Number(next.answerChars) || 0);
+      const seed = previous === null;
+      const turnChanged = turn !== state.turn;
+
+      if (turnChanged) {
+        state.calls = {};
+        state.reasoning = 0;
+        state.answer = 0;
+        state.seenStart = 0;
+        state.seenDone = 0;
+        state.seenFail = 0;
+      }
+      if (!seed && step !== state.step && step > 0) push('step_change', { step: step });
+      if (phase !== state.phase) {
+        if (phase === 'thinking') push('thinking_start');
+        else if (phase === 'answer') push('answer_start');
+        else if (phase === 'waiting') push('waiting');
+      }
+      const deltaReasoning = reasoning - (turnChanged ? 0 : state.reasoning);
+      if (!seed && deltaReasoning > 0) push('thinking_update', { delta: deltaReasoning });
+      const deltaAnswer = answer - (turnChanged ? 0 : state.answer);
+      if (!seed && deltaAnswer > 0) push('answer_update', { delta: deltaAnswer });
+
+      const activities = Array.isArray(next.activities) ? next.activities : [];
+      let sawToolEvent = false;
+      activities.forEach(function (item) {
+        if (!item || !item.callId) return;
+        const key = String(item.callId);
+        const known = state.calls[key];
+        const status = item.status || 'running';
+        if (!known) {
+          state.calls[key] = { status: status, at: now, name: item.name || '' };
+          if (status === 'failed') { push('tool_error', { callId: key, name: item.name, detail: item.detail }); sawToolEvent = true; }
+          else if (status === 'completed') { push('tool_complete', { callId: key, name: item.name, detail: item.detail }); sawToolEvent = true; }
+          else { push('tool_start', { callId: key, name: item.name, detail: item.detail }); sawToolEvent = true; }
+          return;
+        }
+        if (known.status === 'running' && status === 'completed') {
+          push('tool_complete', { callId: key, name: item.name, detail: item.detail });
+          sawToolEvent = true;
+        } else if (known.status === 'running' && status === 'failed') {
+          push('tool_error', { callId: key, name: item.name, detail: item.detail });
+          sawToolEvent = true;
+        } else if (known.status === 'running' && status === 'running' && now - known.at > 900) {
+          push('tool_update', { callId: key, name: item.name, detail: item.detail });
+          sawToolEvent = true;
+        }
+        known.status = status;
+        if (status !== 'running') known.at = now;
+      });
+
+      if (!sawToolEvent) {
+        if (next.lastDoneAt > state.seenDone && next.lastDoneAt > 0) {
+          push('tool_complete', { callId: '', at: next.lastDoneAt });
+          state.seenDone = next.lastDoneAt;
+        } else if (next.lastFailAt > state.seenFail && next.lastFailAt > 0) {
+          push('tool_error', { callId: '', at: next.lastFailAt });
+          state.seenFail = next.lastFailAt;
+        }
+      } else {
+        state.seenDone = Math.max(state.seenDone, Number(next.lastDoneAt) || 0);
+        state.seenFail = Math.max(state.seenFail, Number(next.lastFailAt) || 0);
+      }
+
+      if (state.running && next.running === false) push('completed');
+      state.turn = turn;
+      state.step = step;
+      state.phase = phase;
+      state.reasoning = reasoning;
+      state.answer = answer;
+      state.running = next.running !== false;
+      return { state: state, events: events };
+    }
+
+    function createPixelRenderer(canvas, logical, background) {
+      const lw = Math.max(1, Math.floor(logical.width));
+      const lh = Math.max(1, Math.floor(logical.height));
+      const buffer = document.createElement('canvas');
+      buffer.width = lw;
+      buffer.height = lh;
+      const bctx = buffer.getContext('2d');
+      bctx.imageSmoothingEnabled = false;
+      const ctx = canvas.getContext('2d');
+      const images = new Map();
+      let view = pixelViewport(lw, lh, 1, 1, 1);
+      const renderer = {
+        buffer: buffer,
+        context: bctx,
+        images: images,
+        resize: function () {
+          view = pixelViewport(lw, lh, canvas.clientWidth || lw, canvas.clientHeight || lh, window.devicePixelRatio || 1);
+          if (canvas.width !== view.width) canvas.width = view.width;
+          if (canvas.height !== view.height) canvas.height = view.height;
+          if (ctx) {
+            ctx.imageSmoothingEnabled = false;
+            ctx.setTransform(1, 0, 0, 1, 0, 0);
+          }
+          bctx.clearRect(0, 0, lw, lh);
+          return view;
+        },
+        view: function () { return view; },
+        clear: function () { bctx.clearRect(0, 0, lw, lh); },
+        load: function (key, src) {
+          if (!src) return Promise.resolve(null);
+          if (images.has(key)) return Promise.resolve(images.get(key));
+          return new Promise(function (resolve) {
+            const img = new Image();
+            img.onload = function () { images.set(key, img); resolve(img); };
+            img.onerror = function () { images.set(key, null); resolve(null); };
+            img.src = src;
+          });
+        },
+        image: function (key) { return images.get(key) || null; },
+        sprite: function (key, animation, frame, x, y, scale) {
+          const img = images.get(key);
+          if (!img) return false;
+          const rect = pixelFrameRect(animation, frame);
+          bctx.drawImage(img, rect.x, rect.y, rect.width, rect.height,
+            Math.round(x), Math.round(y), Math.round(rect.width * (scale || 1)), Math.round(rect.height * (scale || 1)));
+          return true;
+        },
+        rect: function (color, x, y, w, h) {
+          bctx.fillStyle = color;
+          bctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+        },
+        present: function () {
+          if (!ctx) return;
+          ctx.setTransform(1, 0, 0, 1, 0, 0);
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          if (background) {
+            ctx.fillStyle = background;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+          }
+          const dpr = view.dpr;
+          ctx.drawImage(buffer, 0, 0, lw, lh,
+            Math.round(view.offsetX * dpr), Math.round(view.offsetY * dpr),
+            Math.round(view.drawWidth * dpr), Math.round(view.drawHeight * dpr));
+        }
+      };
+      renderer.resize();
+      return renderer;
+    }
+
+
+    /* ==== pixel demo themes (PIXEL-01) ==== */
+
+    const PIXEL_ART = {
+      labBg: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAcAAAAAgCAYAAACFFqhFAAAD6ElEQVR4nO2dTWgTQRhAZzUJLYoUQRAthfZgS7GCKEIEQXpQKV4ELwqKV8VTlYKXHrwooj2J56BgLwUvVcRDETzUiygW/CmYQpXehCJqNE2Np2g2mWyand2dmZ33TtnNvm++LJP9dnYmxNs5cLAqAADACi5N3m17zL3rlxPIxH4yuhMAAIBg6oveRopbp8e7iscIEADATGqFTKWIRREjrXjbd++tlks/QgfIdW8R+Pj4+PjR+hNT0+LW+JnI2pfFM/nzJ+Fnevv3hJbBPorv3zTv9Dy1oPjG+8P5Y2ptQKKcPH1BzM4UxPDh45HFnJ0piImpaTE7U4gsZie8m38mf0Pj94c5QMfwJJ1Ftk81Jr55/sL8nFI7LjOSH03s/F27c1/cuHI+ltgL83Oxxm/FSH60ZT/V+f3ZpNQyAABEStzFKeniZzKZL0uLYq38K3SAbK4L32C/f3Cff4fsbsmCR3j4MfoaefTiozh1ZFB3GtZjxXls1U91PwLN5rqU2k+jf+Lc1bbe0we3Y2s/Ll92rE3540fvy0jqgmr8RVsRzuN/WvVTnf0/I4QQlbVy+ADZnLN+Za1sXf6Nx9qWP360fitsuKDaQFrPY5jCLuunuvt/plL+GVoWQohKuWKd723K+rdDDqFrni2LIFoda1P++NH7AJ0SprCzCAYAAMAQ3PwZROMdg+QO4nHh5sbj6F7E0InPIhj8FGDFog/wY+oimHp69vcp5RLE6uvl2GJ3gie8wG3VeCb7smNtyh8/et9GKH720aqf6uz/jABl26rxTPYZAeKDsaR6ZGvDCNAFGidNdS9CYBEMvk4/ClJ94U6QNJ9DXz/981sIIUR1XSiN/1R9CqBkWzWeyT4FED8O0nzhdoEkbmDq+2ntL4i6B3pibTOIUnHVzQJY//9PXsN2p5juf15a1No+vtk+gBDJ3MAE9dO+qbOxt19jefzhv9dNBdCUhSpx4p80rSpOwuLj2+y7CY9sk6e+n5py0+bkCNA3aVqtqk3C4uPb7IfE9gJic+7WYsCj+kaaCuCu/iEdeUTKytKHwPd9z6KranMo+Pg2+2GhgLhBlDc6sjlA3TQVwHbFAwDsZCQ/qjsFq3Hx/E1OXEz153ZyBOj07wDxnfQ/vX0p3V9drwhvc/iZEHz8DfsB/bR+YUqSODkCbJyMVVlEgI+Pj48fjlJxNbQbBSyCkW2rxsPHx8fHb8uBo2NqbQfw6vmTtsd4Q4fGTJmPBAAASIzM15Wi7hwAAAASJ9O9dZtvR+n7N02pCEEucshFDrnIIRc55CLH5Vy8Hb1DPAIFAADn4B/hAQDASSiAAADgJBRAAABwkr9+iwH9ZmpNUwAAAABJRU5ErkJggg==',
+      labChar: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAACACAYAAAD03Gy6AAAFLUlEQVR4nO2dT2gTWRzHf1l6soH0mFoPawVt8CBEvCxSQcQ97GHFi6AerYgnD70KgV4r7qks7tmil6JCL1KE9SCIGhCERA/FgyHpzUI9zx6ymX95M/Pe+KbfvMn3A0KbFz95zW/en0l+v5mKKJit1T3V42n82B9UdJ9btN8lZpIa/jy3YCTa3BkYPb9Iv0sHUGIAXMeVA+gXIwuxDgMARjkFDeerBU9EZKN1J1Vwt/W38YsW7XeJzDVg4Y/7qe2mc+Fh+F06gDIDsNrtS6su0hqIrC/Ny2q377etL81rdRjpn/QDKHENeP6u50e3lbJB2Gjdkc2dD8Z79KL9I1a7fTn43vcDu9rt+/9s8LP+xD9stlb3ettrWpK58yvGb9Bh+R+euOU/phphve01qD81AO8f3NTqTOPWeq4/oGi/CwdQaU/ERET63c8T758RST61nl86pSVR/f/wqTfKrwvS74+ArVdtv/HX+TkREdn7//ev/e9K8eh57c4NaTYWI47fzx6NPPew/c3GonaA251dmF9rChq9EUVRhL/d2fUDXAS2/PwoAgwDAIYBAMMAgGEAwCh3QUnbQlvQH1ARGT9RCO9Xdbl6sRn5Pe1Ehn7FiVj4c429nPvysGPu/EpiG/2Bn2sAGAYAjHIRbjYW5fjp38Ye//RmqzJbq3uqNhPoD5gRGS4I4Tkvb+JRfN5MaqM/gFMQmLFvatKi+2N/UMlqz3pB+qMo14Aj1VqSQKs9C/oDOAWBYQDAKOc8l9K7XfeXsj7AJT+nIDAMABgGAEwp6wNc8peyPsAlf+YUNOnp3a77E0fA83c96W2vyUPJzt/Pk11M/5DS1wdMuj91DTBJv46fHeqcWU5S+jiq/1brA9Kyi10A0f/C6gN02ie5/kCn3Ub/rdYHpOFC/QGi/6WtD3DFz48iwDAAYBgAMFa3ofEE1OtPPW/zWsWZK10h+m81APHkU5fefBFM//0AhKOfJ/06TvzoseGPH6FJbS71X5me/jaXPkr86LHh100fd6n/yilokvfNZfNbWwPanV2ZO3rEqTk/DKr/3IaCSUzMMs1///Rmyyixif4hHAFgGAAwrA8A+1kfAPZzCgLDAIBhfQDYz/oAsF85BR18+UsePzhr9AIm0B+gHAHVk/dyJa16e088GbySyplHqcOZ/sCfmhdkwmyt7lVP3vN/tnndzTL7ld8HDHMZzfPfdT+vpz/j+4Awk55f77qf9QFgf2nvH+CK379mXCxvsWKa/z5yXD72WuIrPf3J/rE14PKx1+J9vO1Vl1/kyn9/+W1ZRJZF5JGynf6of2wKevltOXMf/DPQH0W5Cxrte23l19Of7FcGoN3ZFRG7+fX0q/2sDwD7+X0AGOV3wqMhZsopjcQm+qNwBIBhAMAwAGB4/wCwnyMADOsDwH6OADAMABjWB4D9HAFgGAAwrA8A+1kfAPZzCgLDAIAxqg84uHLB/7n67N9Im438+mn0564PiLfbzq+fFj+nIDAMABgGAIzR/QP2RaT2z47sr1ySDbkkInavvz+N/nz1AaEVvpD8+inysz4A7Of9A3j/gOn2W7t/QB7o5zYUTmH3Dyj6+v5l8StrxOJpF1n57yKiuj5+Yo0V/YGf9QFgP9cAMAwAGAYADAMAhgEAw/oAsN8/Dwg/mOcGBfGbE6SdyNCvuJFb+IOlvZz7Wt0LHtEf+LkGgGEAwCgX4WZjUUzz302gP2BGZLgghOe8vFeGjc+bSW30B3AKAsP6ALCf9QFgP6cgMAwAmP8Atfj36FaCGgMAAAAASUVORK5CYII=',
+      labProp: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAd0lEQVR4nGNgGPKAkYGBgUFCQec/OZpfPLjCyALj/BFhIkkzy5t/EBpZ0GZTEVbFR/z6cBtErI2vG5TgbNGGe3A2ae7GAig2AB4L5AQiSiyI/BMhyYAPDK8YGBio4QU9m4D/r57cIUuzmIwKJBrFZFTIdsHARyMA2o4cMb9LBxgAAAAASUVORK5CYII=',
+      groveBg: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAcAAAAAgCAYAAACFFqhFAAAFBElEQVR4nO2d3Y7bRBTHzziOUKm2dFdIVQVCIG72ZoME21tukBDlqur2BXgynoBVKi4KSLwC0jZE4g6pUpvlYptN0jhLkk24SBz8MT4zHo8/Yv9/kpXGM57zy8nH6YzjrPjg4edrAgAA0AgcV8T2rZbNLANu2QIAAADs0+8/3/375IsnbN9gUWxSMXQp/p8BAAAAe0r/z+eh+6riF8VxBa1um1EEMQMEAIAaEC18ROmLn4/TakYRdElgCggAAPtMv9eN7TMtfj5OS9BqlWmIyuOULQAAAACUAc4BAgDAHtN/2Y3tyzr783EcolWNV0IlX4gFAAAANlStRsym/9Cduw+sjMWeA1yux+SKe1YC2QA+PPDhgQ8PfHiq6PPXy9/zD6T5PZFC86PhpOPjEBHN3l3akQKgoQx/PStbAYDa49cqWzXr/3OAsoK6TthfFvDhgQ9Pjj6H3/2UfuwG5ccI+PAUdW5O9zEXnR9VLA0fZzbZVtRJuKIuV+PQbd6o4tTVZ/iL3syhqfnRBT488OHZV5/jzjdF6LA+s8ll4flRoesTvhA+aV21qGsFdePUyOfw8bn9ODXKTyrgYydOg3yGL55u3oMV8bEVp3fRtfJN0LUTuFKu5PzMxoPw/ckl3bn3MJNP6DrA2XhAguKzRpHztrwdEW1vk/rABz7wgY/t7ejxeaV8TPKTJyofvygtpl7omDy2JL8sz1f8QvgcnnFvPNB/ZAW8Ahe3I/jABz7wqYdPAr2Lrla/xXoib2g5ah8Zgfa3L55ayY8Xmf35JNYWzjmwSX8JZrEcsffT4I0GoVsTbPrYAD488OGBDw98eKLxufOAukUwRkv9I2HRz3R/Fhj0O/r+3Cx+BtI8X7Efw/ZGA2rffT/e08a6rs4YOa8zLxbXm9vliNrt+/CBD3zgs/8+DNz5QH/2t1hPqC0ONjvdVnafovKjGyuhT+bfAvWFZXjXb9j7suO58bL6mBwPH/54+PDH75vP5LcfKuWTdrysx++rz8lX8m+T+7PD3kV3tyXitmLFL8lH9llOFD4XKG03yE9SLN12DvkSqOxBcGvRadap8+qj4yMib/A8nTV9lGPABz4F+hx8+2OlfNix4BPqc3J6Rien6suqehddonZrs5n6qLCZHx0Mny/tGaDs+MX8mmh7G23zhvKq7A3f5Pb643z89t0bPKFf0T5B4AMf+MAnq0/n9Iw6p2e72V/wHKHflsUn6bN9N87Us5ofHUyfL+0COJ9fEwkR3kIRmLaYjaJfoH0eSYqxj0Ys+NjziS6lle0TBT7waZJP59Ez6jx6ZsdHA1v5mSqKbaifQX4SC6BqLXf+7zDx/vTta1522x4dI2lsHTgf0zHgY+4TnGlXwSftWPCBD3zSH6M7ls2xTfDjp/sSjAhsXLvuWDqxbPgIxYsrTSz4wAc+8LHkc/Xzk0r5qPKjmhiF+mX00Y3lo5p4yXzYApgkML9JSN7NkKZXCoktuv104HzKAD488OGBD0+dfFQrJSbUKT95EIybagY4vxkmrtVaRwhlgrR8dNayNfvABz7wgU9TfVLPyK5e2/GxhCw/4r3DA+Uf1ZBeGC8hbYLSjA0AAKA8ivx8N4llElN8+vVxUX9VCgAAAKgM7v2PP6RXf/xdtgcREX3y5WdwkQAXOXCRAxc5cJHTZBdxdPwRZoAAAAAaR+bfAgUAAAD2ERRAAAAAjQQFEAAAQCP5D3BYBncDMxQEAAAAAElFTkSuQmCC',
+      groveChar: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAACACAYAAAD03Gy6AAAFJklEQVR4nO2dPWgUWxTHzz5SyC4ptBQt/AJtFNEyomD3eDbaWAQNktXiFcrDgGBlJ+xDtFDwJcgat7BRCzFWitF0Cn40L2ier4ngqwIJu+28YrPztXdm7p3cyX/v7P8HQrJ3/e3omXvuzM45MxVRUB2teqrX0+isdSq67y3a7xIjSQMn9u8wEs29/2r0/iL9Lu1AiQFwHVd2oF+MLMQ6DAAYZQpaz1eeiEjr1tVUwfgffxp/aNF+l8hcA3b8eiV13DQXbobfpR0oMwDthXGRg/dFvlyS2lir+/s6tbGWzvZC/YO+AyWuAW8Wl4PofrmUKGjduipz778aH6MX7e/RXhiX9mrbD2x7Ydz/Y4ON+jNnwMrqUf/n5bmjsrIqkd83SlH+N4vLsjx3W0Q+ZAZ427GLuXYgG/7UAHz7e9F0u4wo2i8y+DtQaU/ERNzYgUZEkk+t9x3YryVR/f3wqTfKrwvSX+m94cy14/7g7j27Im/+/s+/SnH4fY16U8KOR9dfRv4Bm+1v1JvrOTqbOz8+wfxaKSj+H2abIvxT0xNy58cn617bfn4VAYYBAMMAgGEAwDAAYJRHQUmHhbagP8A/Dwi/GD5e1eXJzfnI72knMvQHfn8GhE8q8h3fzkcc245djIzSr/ZzDQDDAIBRLsKNelOO7N7e9/q7z0uV6mjVU42ZQH/AiEh3QQjnvLyFR/G8mTRGfwBTEJi+S2Vp0e2sdSpZ41kfSH8U5RqwfXSLUrC01tEaz4L+AKYgMAwAGGXOc6m823V/KfsDXPIzBYFhAMAwAGBK2R/gkr+U/QEu+TNT0KCXd7vuT5wBrpR3u+4vbX+AK35r/QHxs0OdM8tBKh9Hbb/V/oBY9a9N9aaA2P7C+gN0xge5/0Bn3Mb2l7Y/wBV/afsDXPHzqwgwDAAYBgCM1cPQeAGq9/F3r3L4rjN3ukJsv9UAxItPXfrPF8Fsvx+AcPTPXNu4OL732PDH99CkMZe2X1mefvnts3yfECK+99jw65aPu7T9yhSU77g2ee+kP9lvbQ2Ymp7I9bXuoIDafh6GgkkszDKtf3/3ecmosIn+LpwBYBgAMOwPAPvZHwD2MwWBYQDAsD8A7Gd/ANivTEHtpQfyYuaE0QeYQH+AcgbU9l7IVbTq/ffYk5+vpXLor9TpTH/gT60LMqE6WvVqey/4P9u872aZ/crrAevfChrXv+t+X09/xvWAMINeX++6n/0BYL+1/gDTPEl/Fz8ASdc5TerfL799JrOT50V+vu7z0K/2982A2cnzMvvbTq821spV/35u5mHqOP1Rf98acG7mYeZx8EagP4pyDejlK1v19fQn+5UBmJqeEJHg9oxZ9e9T0xPSqDe1Nob+KOwPAPt5PQCM8ppwb4qZcuPsPa1rqvQHcAaAYQDAMABg+PwAsJ8zAIzF/gB96A/gDADDAIBhfwDYzxkAhgEAw/4AsJ/9AWA/UxAYBgCMUX9A+/Qp/+fa0+eRMRv19cPoz90fEB+3XV8/LH6mIDAMABgGAIzR8wNWRGTrzCtZmTwpLTkpInbvvz+M/nz9AaEVvpD6+iHysz8A7OfzA/j8gOH2W3t+QB7o52EonMKeH1D0/f3L4ufzA8B+9geA/VwDwDAAYBgAMAwAGAYADPsDwH7/PCD8Yvh4VZf4wwnSTmToD/zKGzb1GpDNmNe+4RH9gZ9rABgGAIxyEW7Um2Ja/24C/QEjIt0FIZzz8t4ZNp43k8boD2AKAsP+ALCf/QFgP1MQGAYAzP9cfjZyVwHMyAAAAABJRU5ErkJggg==',
+      groveProp: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAg0lEQVR4nGNgGFLg/76o/7RRjNegaTZ4DWKi1AK8BvyfZvOfwUYDrysodgFe2/9fSvn//9clCI3DFYRdcGMSXmmsBsD8jgJwhAWKAW56Mv/d9GTwRhu6PCMDAwODnITQfwYGBgYNMS68zoWBG6++MTAwMDA8evGOkQWbBCmAtgmJGAAAed41HwQOORgAAAAASUVORK5CYII='
+    };
+
+    const PIXEL_CLIPS = {
+      idle: { frameWidth: 24, frameHeight: 32, columns: 4, row: 0, frameCount: 4, frameDuration: 220, loop: true, priority: 0 },
+      action: { frameWidth: 24, frameHeight: 32, columns: 4, row: 1, frameCount: 4, frameDuration: 130, loop: false, priority: 2, next: 'idle' },
+      success: { frameWidth: 24, frameHeight: 32, columns: 4, row: 2, frameCount: 4, frameDuration: 150, loop: false, priority: 3, next: 'idle' },
+      error: { frameWidth: 24, frameHeight: 32, columns: 4, row: 3, frameCount: 4, frameDuration: 150, loop: false, priority: 4, next: 'idle' }
+    };
+
+    const PIXEL_EVENT_MAP = {
+      thinking_start: 'idle',
+      thinking_update: 'idle',
+      step_change: 'action',
+      tool_start: 'action',
+      tool_update: 'action',
+      tool_complete: 'success',
+      tool_error: 'error',
+      answer_start: 'action',
+      answer_update: 'action',
+      waiting: 'idle',
+      completed: 'success'
+    };
+
+    function pixelScenery(colors, kind) {
+      return {
+        id: 'scenery',
+        layer: 'environment',
+        order: 10,
+        draw: function (api, frame) {
+          const now = frame.now;
+          if (kind === 'lab') {
+            const blink = Math.floor(now / 620) % 2;
+            api.rect(blink ? colors.accent : 'rgba(90,200,230,0.35)', 432, 23, 2, 1);
+            api.rect('rgba(90,200,230,0.10)', 418, 17, 28, 6);
+            for (let i = 0; i < 6; i += 1) {
+              const x = 40 + ((now / 90 + i * 37) % 300);
+              const y = 4 + ((i * 7 + Math.floor(now / 800 + i)) % 20);
+              api.rect('rgba(140,200,255,0.20)', x, y, 1, 1);
+            }
+          } else {
+            for (let i = 0; i < 8; i += 1) {
+              const x = 30 + ((i * 53 + 17) % 390);
+              const y = 8 + Math.abs(Math.sin(now / 1400 + i)) * 14;
+              api.rect(i % 3 === 0 ? 'rgba(255,220,130,0.65)' : 'rgba(190,240,150,0.35)', x, y, 1, 1);
+            }
+            api.rect('rgba(255,190,90,0.10)', 378, 22, 20, 6);
+          }
+        }
+      };
+    }
+
+    function pixelActorLayer() {
+      return {
+        id: 'actor',
+        layer: 'character',
+        order: 20,
+        draw: function (api, frame) {
+          api.rect('rgba(0,0,0,0.28)', 298, 29, 22, 3);
+          api.sprite('char', frame.animation, frame.frame, 298, 0, 1);
+        }
+      };
+    }
+
+    function pixelPropLayer() {
+      return {
+        id: 'prop',
+        layer: 'props',
+        order: 30,
+        draw: function (api) {
+          api.sprite('prop', { frameWidth: 16, frameHeight: 16, columns: 1, row: 0 }, 0, 386, 16, 1);
+        }
+      };
+    }
+
+    function pixelFxLayer(colors) {
+      return {
+        id: 'fx',
+        layer: 'effects',
+        order: 40,
+        draw: function (api, frame) {
+          const view = api.view();
+          if (frame.clip === 'success') {
+            const p = Math.min(1, frame.clipTime / 700);
+            for (let i = 0; i < 10; i += 1) {
+              const angle = (i / 10) * Math.PI * 2;
+              const radius = 6 + p * 12;
+              api.rect(i % 2 ? colors.accent : '#ffe9a8', 310 + Math.cos(angle) * radius, 12 + Math.sin(angle) * radius * 0.7, 1, 1);
+            }
+          }
+          if (frame.clip === 'error') {
+            const p = Math.min(1, frame.clipTime / 600);
+            api.rect('rgba(255,80,70,' + (0.28 * (1 - p)).toFixed(3) + ')', 0, 0, view.logicalWidth, view.logicalHeight);
+          }
+          if (frame.signals.phase === 'thinking' && !frame.reduced) {
+            const x = (frame.now / 26) % view.logicalWidth;
+            api.rect('rgba(140,210,255,0.18)', x, 2, 1, view.logicalHeight - 4);
+          }
+          if (frame.clip === 'action' && frame.frame % 2 === 0) {
+            api.rect(colors.accent, 382, 15, 1, 1);
+            api.rect(colors.accent, 388, 13, 1, 1);
+          }
+        }
+      };
+    }
+
+    function pixelForeground() {
+      return {
+        id: 'fore',
+        layer: 'foreground',
+        order: 50,
+        draw: function (api) {
+          const view = api.view();
+          for (let y = 0; y < view.logicalHeight; y += 2) {
+            api.rect('rgba(0,0,0,0.08)', 0, y, view.logicalWidth, 1);
+          }
+          api.rect('rgba(0,0,0,0.22)', 0, 0, 6, view.logicalHeight);
+          api.rect('rgba(0,0,0,0.22)', view.logicalWidth - 6, 0, 6, view.logicalHeight);
+        }
+      };
+    }
+
+    function pixelBackgroundLayer(key, bg) {
+      return {
+        id: 'bg',
+        layer: 'background',
+        order: 0,
+        draw: function (api) {
+          const view = api.view();
+          api.rect(bg, 0, 0, view.logicalWidth, view.logicalHeight);
+          api.sprite(key, { frameWidth: view.logicalWidth, frameHeight: view.logicalHeight, columns: 1, row: 0 }, 0, 0, 0, 1);
+        }
+      };
+    }
+
+    function definePixelTheme(options) {
+      return {
+        id: options.id,
+        name: options.name,
+        assets: options.assets,
+        colors: options.colors,
+        eventMap: PIXEL_EVENT_MAP,
+        animations: PIXEL_CLIPS,
+        layout: { scene: 'wide', textSide: 'left' },
+        scene: {
+          logical: { width: 448, height: 32 },
+          layers: [
+            pixelBackgroundLayer('bg', options.colors.bg),
+            pixelScenery(options.colors, options.kind),
+            pixelActorLayer(),
+            pixelPropLayer(),
+            pixelFxLayer(options.colors),
+            pixelForeground()
+          ]
+        }
+      };
+    }
+
+    const PIXEL_THEMES = [
+      definePixelTheme({
+        id: 'pixel-lab',
+        name: 'Pixel Lab',
+        kind: 'lab',
+        colors: { bg: '#070b14', accent: '#6fe3ff', warm: '#ffd166' },
+        assets: { bg: PIXEL_ART.labBg, char: PIXEL_ART.labChar, prop: PIXEL_ART.labProp }
+      }),
+      definePixelTheme({
+        id: 'pixel-grove',
+        name: 'Pixel Grove',
+        kind: 'grove',
+        colors: { bg: '#0a1410', accent: '#ffcf6b', warm: '#ffb454' },
+        assets: { bg: PIXEL_ART.groveBg, char: PIXEL_ART.groveChar, prop: PIXEL_ART.groveProp }
+      })
+    ];
+
+    const PIXEL_REGISTRY = createPixelRegistry();
+    for (let pixelIndex = 0; pixelIndex < PIXEL_THEMES.length; pixelIndex += 1) {
+      PIXEL_REGISTRY.register(PIXEL_THEMES[pixelIndex]);
+    }
+
+    function PixelSkin(props) {
+      const t = typeof props.t === 'function' ? props.t : key => key;
+      const signals = props.signals;
+      const theme = PIXEL_REGISTRY.get(props.themeId) || PIXEL_THEMES[0];
+      const canvasRef = React.useRef(null);
+      const runtimeRef = React.useRef(null);
+      const liveRef = React.useRef({ signals: signals });
+      liveRef.current = { signals: signals };
+
+      React.useEffect(function () {
+        const canvas = canvasRef.current;
+        if (!canvas) return undefined;
+        const instance = createPixelRenderer(canvas, theme.scene.logical, theme.colors.bg);
+        const animator = createPixelAnimator(theme.animations);
+        const runtime = { instance: instance, animator: animator, mapState: null, last: 0, clip: animator.current(), clipAt: 0 };
+        runtimeRef.current = runtime;
+        let alive = true;
+        Promise.all(Object.keys(theme.assets).map(function (key) {
+          return instance.load(key, theme.assets[key]);
+        })).then(function () {
+          if (alive && runtimeRef.current === runtime) runtime.ready = true;
+        });
+        return function () {
+          alive = false;
+          if (runtimeRef.current === runtime) runtimeRef.current = null;
+        };
+      }, [theme]);
+
+      useCanvasLoop(canvasRef, liveRef, function (canvas, current) {
+        const runtime = runtimeRef.current;
+        if (!runtime) return;
+        const reduced = prefersReduced();
+        if (reduced && runtime.painted) return;
+        const s = current.signals;
+        const now = Date.now();
+        const dt = runtime.last > 0 ? Math.min(120, now - runtime.last) : 16;
+        runtime.last = now;
+        const instance = runtime.instance;
+        const view = instance.view();
+        if (canvas.clientWidth !== view.cssWidth || canvas.clientHeight !== view.cssHeight) instance.resize();
+        const mapped = mapPixelEvents(runtime.mapState, {
+          now: now,
+          turn: s.turn,
+          step: s.step,
+          phase: s.phase,
+          reasoningChars: s.reasoningChars,
+          answerChars: s.answerChars,
+          running: true,
+          activities: s.activities || [],
+          lastDoneAt: s.lastDoneAt,
+          lastFailAt: s.lastFailAt
+        });
+        runtime.mapState = mapped.state;
+        for (let i = 0; i < mapped.events.length; i += 1) {
+          const clip = theme.eventMap[mapped.events[i].type];
+          if (clip) runtime.animator.play(clip);
+        }
+        if (s.phase === 'answer') runtime.animator.play('action');
+        runtime.animator.setSpeed(0.8 + Math.min(1.6, (Number(s.animCps) || 0) / 28));
+        if (reduced) runtime.animator.update(0);
+        else runtime.animator.update(dt);
+        const clip = runtime.animator.current();
+        if (clip !== runtime.clip) {
+          runtime.clip = clip;
+          runtime.clipAt = now;
+        }
+        const frame = {
+          signals: s,
+          animator: runtime.animator,
+          clip: clip,
+          clipTime: reduced ? 0 : now - runtime.clipAt,
+          frame: runtime.animator.frame(),
+          animation: theme.animations[clip],
+          now: reduced ? 0 : now,
+          reduced: reduced
+        };
+        const api = {
+          context: instance.context,
+          view: instance.view,
+          rect: instance.rect,
+          sprite: instance.sprite,
+          image: instance.image
+        };
+        instance.clear();
+        instance.rect(theme.colors.bg, 0, 0, view.logicalWidth, view.logicalHeight);
+        const layers = pixelLayerOrder(theme.scene.layers);
+        for (let i = 0; i < layers.length; i += 1) layers[i].draw(api, frame);
+        instance.present();
+        if (reduced && runtime.ready) runtime.painted = true;
+      });
+
+      const source = signals.text || signals.hint || '';
+      const win = auroraTextWindow(source, 240);
+      const chars = Array.from(win.body);
+      const fresh = chars.slice(-12).join('');
+      const head = chars.slice(0, Math.max(0, chars.length - 12)).join('');
+      return h(
+        'div',
+        { className: 'tv-pixel', 'data-pixel-theme': theme.id },
+        h('canvas', { ref: canvasRef, 'aria-hidden': 'true' }),
+        h('div', { className: 'tv-pixel-scrim', 'aria-hidden': 'true' }),
+        h(
+          'div',
+          { className: 'tv-pixel-text' },
+          h('span', { className: 'tv-pixel-tag' }, t('pixel.live')),
+          h(
+            'p',
+            { className: 'tv-pixel-line' },
+            head === '' ? null : h('span', null, head),
+            fresh === '' ? null : h('span', { className: 'tv-pixel-fresh' }, fresh)
+          )
+        )
+      );
+    }
+
+    function PixelLabSkin(props) {
+      return h(PixelSkin, Object.assign({}, props, { themeId: 'pixel-lab' }));
+    }
+
+    function PixelGroveSkin(props) {
+      return h(PixelSkin, Object.assign({}, props, { themeId: 'pixel-grove' }));
     }
 
     function matrixEnergy(cps) {
@@ -4289,7 +5034,9 @@ window.__ModuleLoader__.load({
       dino: DinoSkin,
       gauge: GaugeSkin,
       factory: FactorySkin,
-      deepsea: DeepSkin
+      deepsea: DeepSkin,
+      'pixel-lab': PixelLabSkin,
+      'pixel-grove': PixelGroveSkin
     };
 
     /* ==== dock ==== */
@@ -4769,8 +5516,22 @@ window.__ModuleLoader__.load({
         activityTrail: activityTrail,
         currentWork: currentWork,
         workTitle: workTitle,
+        PIXEL_LAYERS: PIXEL_LAYERS,
+        pixelViewport: pixelViewport,
+        pixelLayerOrder: pixelLayerOrder,
+        pixelFrameRect: pixelFrameRect,
+        validatePixelTheme: validatePixelTheme,
+        createPixelRegistry: createPixelRegistry,
+        createPixelAnimator: createPixelAnimator,
+        pixelEventState: pixelEventState,
+        mapPixelEvents: mapPixelEvents,
         STYLE_KEYS: STYLE_KEYS,
         STYLES: STYLES,
+        SKINS: SKINS,
+        PIXEL_THEMES: PIXEL_THEMES,
+        PIXEL_CLIPS: PIXEL_CLIPS,
+        PIXEL_EVENT_MAP: PIXEL_EVENT_MAP,
+        PIXEL_REGISTRY: PIXEL_REGISTRY,
         DICTS: DICTS
       }
     };

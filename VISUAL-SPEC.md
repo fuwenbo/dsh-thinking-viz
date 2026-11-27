@@ -1,6 +1,6 @@
 # VISUAL-SPEC
 
-dsh-thinking-viz 的统一视觉与布局契约。适用于全部六种外观：极光（aurora）、矩阵（matrix）、小恐龙（dino）、赛车（gauge）、机械工坊（factory）、深海探测（deepsea）。
+dsh-thinking-viz 的统一视觉与布局契约。适用于全部八种外观：极光（aurora）、矩阵（matrix）、小恐龙（dino）、赛车（gauge）、机械工坊（factory）、深海探测（deepsea），以及 1.1.0 起的像素主题 Demo：像素实验室（pixel-lab）、像素森林（pixel-grove）。像素主题仍遵守本契约的 118px 骨架、断点与数据真实性要求，内部构图由 `PIXEL-ENGINE-SPEC.md` 约定。
 
 ## 1. 卡片骨架
 
@@ -87,7 +87,7 @@ dsh-thinking-viz 的统一视觉与布局契约。适用于全部六种外观：
 - 统一绘制上限 30fps（`useCanvasLoop` 与恐龙循环共用 33ms 门限）；rAF 仍按屏幕刷新醒着，但不会每帧重绘。
 - Canvas 离屏预渲染、DPR 上限 2；不在 draw 里创建渐变以外的大对象。
 - 页面 `document.hidden` 时跳过绘制；`prefers-reduced-motion` 时 Aurora/Matrix 静态一帧，Racing 停止位移，仍保留阶段色与文字。
-- 实测（headless，920/DPR2，3s）：六皮肤 clear/fill 帧率 27–30fps，长任务 0，单 Canvas，堆增量 <1MB。
+- 实测（headless，920/DPR2，3s）：皮肤 clear/fill 帧率 27–30fps，长任务 0，单 Canvas，堆增量 <1MB。
 
 ## 8. 数据真实性底线
 

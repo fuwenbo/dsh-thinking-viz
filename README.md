@@ -2,7 +2,7 @@
 
 模型干活的时候，在输入框正上方展开一条**实时思考视图**：正在想的文字、思考的节奏、第几轮第几步、已经调了哪些工具、本轮跑了多久，都是真的；没有思考块可读时如实显示「等待模型」，不拿假数据凑数。0.6.0 起还显示一层**工作活动**：当前正在读取/修改/执行/搜索/测试什么，以及最近 4 条真实工具活动及耗时。
 
-提供六种外观：极光（平静流）、矩阵（全幅数字雨）、小恐龙（像素恐龙字符跑酷）、赛车（追尾视角、双车竞速躲避字符）、机械工坊（像素流水线）、深海探测（声呐与潜艇）；可跟随系统明暗，也可手动固定浅色/深色。不跑会话时，也能在「插件 → @local/dsh-thinking-viz 详情页」直接改这些设置。1.0.0 起六种外观共用同一套 118px 卡片骨架与 30fps 绘制上限，见 `VISUAL-SPEC.md`。
+提供八种外观：极光（平静流）、矩阵（全幅数字雨）、小恐龙（像素恐龙字符跑酷）、赛车（追尾视角、双车竞速躲避字符）、机械工坊（像素流水线）、深海探测（声呐与潜艇），以及 1.1.0 起的两个像素主题 Demo——**像素实验室**（PixelLab）与**像素森林**（PixelGrove）。后两者由内置的轻量 Pixel Theme Engine 驱动，用来验证「素材 + 配置 + 真实事件映射」的接入方式；后续的像素主题只需写素材与配置，不改数据层。可跟随系统明暗，也可手动固定浅色/深色。不跑会话时，也能在「插件 → @local/dsh-thinking-viz 详情页」直接改这些设置。1.0.0 起所有外观共用同一套 118px 卡片骨架与 30fps 绘制上限，见 `VISUAL-SPEC.md`。
 
 ![矩阵外观：全幅数字雨 + 真实思考文本 + 右侧命令列](docs/matrix.png)
 
@@ -19,6 +19,8 @@
 | 赛车 | 输出字符/秒 → 路面滚动速度与 HUD 速度条；真实字符 → 三车道路障；右侧同一份实时思考文本 | 街机追尾，赛道占左 60%、思考流占右 40%；固定 `raceProject(z)` 单点透视，玩家车 44px、对手车 26px，每轮从三张像素车（911 / F40 / Diablo）随机抽两辆；障碍是带阴影、顶面与警示条的路障，近大远小、每车道最多一块、同屏最多 2 块，保证始终有逃生车道；变道按 ETA 提前约 1.55s 决策，弹簧过渡；HUD 展示真实 `cpsShown`，动画速度用单独限幅值，不冒充真实速率 |
 | 机械工坊 | 工具类别 → 工位（读取/搜索=扫描、修改=压机、测试=检测、执行=传送带）；cps → 传送带速度；真实字符 → 箱子上的字 | 三台机器与电机只在对应工具运行时点亮；箱子里的字是当前思考/回答文本按到达顺序取的，不额外造字 |
 | 深海探测 | 工具类别 → 声呐/扫描/记录/探测器；cps → 潜艇推进与气泡；Step 变化 → 扫描脉冲 | 潜艇悬停、声呐、探测器位置是动画；真实文本只用于「数据记录」的光点与右侧本来的思考流 |
+| 像素实验室 | phase / Step / 工具状态 → idle / action / success / error；真实文本叠在左侧 | 引擎 Demo：六层场景、24×32 角色 sprite、控制台与地砖背景；角色动作由真实事件驱动，不按装饰循环自播成功/失败 |
+| 像素森林 | 同上 | 同一套引擎的第二个主题：月亮、树线、篝火与萤火虫；验证只换素材/配色/图层就能接入 |
 | 当前工作 | 当前运行工具 → 最近失败工具（20s 内）→ 真实 reasoning → 等待 | 标题如「正在读取」「正在执行」「正在测试」，后面跟真实参数摘要（文件名 / 命令） |
 | 活动轨迹 | `legacy.runningCalls`、partial 的 `tool-call`、Chat 快照里的 settled `tool-call` 节点 | 按 `callId` 去重；最近 4 条，含类别、参数摘要、状态与真实耗时；超过 4 条显示 `+N` |
 | 工具结果 | `ToolResultNode.isError` / `error.reason` / `time` | 失败标红；结束时间取结果节点时间，不猜 |
@@ -38,7 +40,7 @@
 
 可设置：
 
-- 外观：极光 / 矩阵 / 小恐龙 / 赛车 / 机械工坊 / 深海探测（点一下立即生效：设置区自动收起、折叠的面板会展开，马上能看到动画）
+- 外观：极光 / 矩阵 / 小恐龙 / 赛车 / 机械工坊 / 深海探测 / 像素实验室 / 像素森林（8 张卡，点一下立即生效：设置区自动收起、折叠的面板会展开，马上能看到动画）
 - 主题：跟随系统 / 浅色 / 深色（矩阵强制深色）
 - 显示活动轨迹：开 / 关（旧键仍兼容，控制第三条活动轨的显隐）
 
@@ -46,7 +48,7 @@
 
 ## 工作活动层（ITERATION 01）
 
-活动是独立于皮肤的数据层，六种皮肤共用同一份 `book.activities`，不由皮肤各自解析工具事件。每条活动：
+活动是独立于皮肤的数据层，所有皮肤共用同一份 `book.activities`，不由皮肤各自解析工具事件。每条活动：
 
 ```js
 {
@@ -160,9 +162,10 @@ git clone https://github.com/<你的账号>/dsh-thinking-viz.git
 
 ```bash
 node --check client.js
-node --test test/smoke.mjs        # 75 项
+node --test test/smoke.mjs        # 92 项
 node preview/build.mjs            # 预览工装（需要 /tmp/tv-preview 的 react/esbuild）
-node test/integration.mjs         # 32 项，需要 Playwright
+node test/integration.mjs         # 48 项，需要 Playwright
+node test/pixel-engine.mjs        # 10 项，需要 Playwright
 ```
 
 维护者也可以直接在本机用：
@@ -210,37 +213,50 @@ Aurora 从「四条正弦光带」改成一块有纵深的极光天幕，仍然�
 
 VISUAL-01/02/03 三条分支的改动最后收进当前分支，统一成一套骨架，而不是三套各自为政的卡片：
 
-- **高度**：`--tv-h-card:118px`、`--tv-h-head:32px`、`--tv-h-body:64px`、`--tv-h-rail:22px`；`.tv-root` 设 `min-height`，Header 改用 border-box，六皮肤实测都是 118 / 32 / 64 / 22，没有因内容变长而增高。
+- **高度**：`--tv-h-card:118px`、`--tv-h-head:32px`、`--tv-h-body:64px`、`--tv-h-rail:22px`；`.tv-root` 设 `min-height`，Header 改用 border-box，八皮肤实测都是 118 / 32 / 64 / 22，没有因内容变长而增高。
 - **Header**：状态灯、当前工作与参数摘要、轮次·步数 chip、耗时、cps、实时点、齿轮、折叠；层级固定为状态 > 轮次/步 > 耗时 > 辅助。
 - **Rail**：统一显示最近 3 条真实活动；窄容器 2 条；`+N` 按真实总数计算。failed 用红色虚线边框 + `!` 前缀，running 用品牌色脉冲，红色皮肤的 running 不会再和 failed 撞色。Matrix 仍用右侧命令列承载同一份活动，Rail 保留 22px 空位。
 - **断点**：容器 ≤700px 隐藏 cps、实时点、第三条活动，≤560px 隐藏耗时；520px 仍保留阶段、轮次·步数与核心文本。
 - **主题**：Aurora 深浅两套完整配色；Matrix 在浅色宿主下仍是深色终端；Racing 舞台固定深色、右侧文字跟随宿主；切换后 Canvas 会重绘。
-- **性能**：六皮肤共用 30fps 绘制门限；实测（920/DPR2、3s）clear/fill 帧率 27–30fps、长任务 0、单 Canvas、堆增量 <1MB；页面隐藏与 `prefers-reduced-motion` 分别降载/静止。
-- **测试**：75 项 smoke + 32 项 integration；`VISUAL-SPEC.md` 记录契约，`VISUAL-CHANGELOG.md` 记录每次迭代与验收状态。
+- **性能**：所有皮肤共用 30fps 绘制门限；实测（920/DPR2、3s）clear/fill 帧率 27–30fps、长任务 0、单 Canvas、堆增量 <1MB；页面隐藏与 `prefers-reduced-motion` 分别降载/静止。
+- **测试**：92 项 smoke + 48 项 integration + 10 项像素专项；`VISUAL-SPEC.md` 记录契约，`VISUAL-CHANGELOG.md` 记录每次迭代与验收状态。
+
+## PIXEL-01：Pixel Theme Engine
+
+1.1.0 在 `client.js` 内加了一层很薄的像素主题引擎：逻辑分辨率画布（整数缩放、DPR≤2、关闭平滑）、六层场景、Sprite Sheet 帧动画、11 类真实事件适配、主题注册表与校验。它不新增依赖、不改会话数据、不影响原有六种皮肤。
+
+- 两个可运行 Demo：`pixel-lab` 与 `pixel-grove`，场景 448×32，角色 24×32 四行 sprite sheet，背景 448×32 预渲染；
+- 引擎 API、生命周期与接入示例见 `PIXEL-ENGINE-SPEC.md`；
+- 素材尺寸、sheet 规范与内嵌方式见 `PIXEL-ASSET-GUIDE.md`；
+- 事件如何从真实 signals 推导、去重与节流规则见 `PIXEL-EVENT-MAPPING.md`；
+- 本轮改动与已知限制见 `PIXEL-CHANGELOG.md`。
 
 ## 结构
 
 | 文件 | 作用 |
 | --- | --- |
-| `client.js` | Client 半边：dock 组件、详情页设置区块、六种皮肤、累积/分桶/工具状态与样式 |
+| `client.js` | Client 半边：dock 组件、详情页设置区块、八种皮肤、像素主题引擎、累积/分桶/工具状态与样式 |
 | `index.js` | Host 半边，空实现（无服务/工具/路由） |
 | `cordis.patch.yml` | bundle 补丁，插入 `@local/dsh-thinking-viz` 一行 |
 | `locale/*.json` | 插件市场里显示的名称与描述 |
-| `test/smoke.mjs` | 纯逻辑与注册测试（`node --test`，75 项） |
-| `test/integration.mjs` | 集成验收：四档宽度、rail、主题、reduced-motion、切换（Playwright，32 项） |
+| `test/smoke.mjs` | 纯逻辑与注册测试（`node --test`，92 项） |
+| `test/integration.mjs` | 集成验收：四档宽度、rail、主题、reduced-motion、切换（Playwright，48 项，含两个像素皮肤） |
+| `test/pixel-engine.mjs` | 像素引擎专项：渲染、动画推进、680px、浅色、reduced-motion、8 卡设置（Playwright，10 项） |
 | `preview/` | 视觉预览工装（真实 React + 假数据），只用于排版自查 |
-| `VISUAL-SPEC.md` | 六皮肤共用的卡片骨架、断点、主题、性能与数据真实性契约 |
+| `VISUAL-SPEC.md` | 所有皮肤共用的卡片骨架、断点、主题、性能与数据真实性契约 |
 | `VISUAL-CHANGELOG.md` | 四次视觉迭代的改动、测试与验收状态 |
-| `assets/` | 像素素材：`dino-santa.webp` / `dino-runner.png`（恐龙跑者）、`cars/*.png`（911 / F40 / Diablo） |
+| `PIXEL-*.md` | 像素引擎规格、素材规范、事件映射与变更记录 |
+| `assets/` | 像素素材：`dino-santa.webp` / `dino-runner.png`（恐龙跑者）、`cars/*.png`（911 / F40 / Diablo）、`pixel/*.png`（引擎 Demo 角色/道具/背景） |
 
 ## 验证
 
 ```bash
 node --check client.js
 node --test test/smoke.mjs
+node test/pixel-engine.mjs   # 需要 preview/build.mjs 先构建
 ```
 
-测试覆盖：默认展开（忽略旧版折叠键）、千分位、尾部截断、跨段拼接、快照重放去重、节奏分桶、真实到达时间记账、阶段判定、轮次归属、工具开始/结束耗时、块拆分、设置归一化/持久化/发布、详情页归属判断、主题解析、六种皮肤注册、折叠读取、两个插槽的注册、缺 `useChat` 时安全降级；工作活动层另测工具分类（含 bash 命令判定）、参数摘要、settled 节点解析、失败标记、callId 去重、跨 turn 清空、当前工作优先级；动画层另测矩阵能量、极光调色、按序取字、工位映射、深潜动作映射与 activeActivity。共 75 项（VISUAL-01 另测 Matrix 单一定义、事件 extras 传递、中文尾截、英文不拆、真实/装饰隔离、跨 Step 累积、完成/失败、命令列、740 隐藏、CPS 封顶与动画限幅；VISUAL-02 另测 `raceProject` 地平线/底部与宽度缩放、三车道对称、障碍尺寸连续、速度封顶、车辆不越路面且保持 110:87、玩家/对手不重叠、空闲车道、1.55s 提前变道、统一投影与 reduced-motion/障碍上限）。
+测试覆盖：默认展开（忽略旧版折叠键）、千分位、尾部截断、跨段拼接、快照重放去重、节奏分桶、真实到达时间记账、阶段判定、轮次归属、工具开始/结束耗时、块拆分、设置归一化/持久化/发布、详情页归属判断、主题解析、八种皮肤注册、折叠读取、两个插槽的注册、缺 `useChat` 时安全降级；工作活动层另测工具分类（含 bash 命令判定）、参数摘要、settled 节点解析、失败标记、callId 去重、跨 turn 清空、当前工作优先级；动画层另测矩阵能量、极光调色、按序取字、工位映射、深潜动作映射与 activeActivity。共 92 项（PIXEL-01 另测注册表校验、主题校验、六层顺序、帧表、11 类事件去重、PixelSkin 单循环与 reduced 静态；VISUAL-01 另测 Matrix 单一定义、事件 extras 传递、中文尾截、英文不拆、真实/装饰隔离、跨 Step 累积、完成/失败、命令列、740 隐藏、CPS 封顶与动画限幅；VISUAL-02 另测 `raceProject` 地平线/底部与宽度缩放、三车道对称、障碍尺寸连续、速度封顶、车辆不越路面且保持 110:87、玩家/对手不重叠、空闲车道、1.55s 提前变道、统一投影与 reduced-motion/障碍上限）。
 
 集成测试（VISUAL-04，需要 Playwright 与本机 Chromium）：
 
@@ -249,7 +265,7 @@ node preview/build.mjs
 node test/integration.mjs
 ```
 
-它会在 920/800/680/520 下逐皮肤检查 `root/head/body/rail = 118/32/64/22` 与无横向溢出、rail 的 3/+3 与 2/+4、主题切换后 Canvas 重绘、reduced-motion 静止、连续切皮肤只保留一个 Canvas；共 32 项。`preview/` 的截图**不是**运行时验证：它用假会话喂真实组件，只检查版式与动效方向。真实 GUI 的页面截图被 macOS 屏幕录制权限挡住（窗口捕获全黑），本轮只能完成源码字段核对与自动化测试；真实会话里的显示仍需在已登录的 DSH 窗口看下一轮。
+它会在 920/800/680/520 下逐皮肤（含 pixel-lab / pixel-grove）检查 `root/head/body/rail = 118/32/64/22` 与无横向溢出、rail 的 3/+3 与 2/+4、主题切换后 Canvas 重绘、reduced-motion 静止、连续切皮肤只保留一个 Canvas；共 48 项。像素专项另跑 `node test/pixel-engine.mjs`（10 项）。`preview/` 的截图**不是**运行时验证：它用假会话喂真实组件，只检查版式与动效方向。真实 GUI 的页面截图在 1.0.x 曾成功捕获过一次（`preview/out/real-gui-1.0.0.png`）；本轮 PIXEL-01 只做引擎与 Demo，没有重启装配，因此两个像素主题的真实会话显示仍待下一轮验证。
 
 ## 边界
 
