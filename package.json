@@ -1,6 +1,6 @@
 {
   "name": "@local/dsh-thinking-viz",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "type": "module",
   "description": "Live thinking panel for DSH conversations: aurora, matrix, dino, racing, factory and deep-sea skins driven by real session data.",

@@ -815,20 +815,45 @@ window.__ModuleLoader__.load({
 .tv-stat b { color: var(--tv-fg); font-size: 10px; font-weight: 600; line-height: 11px; }
 .tv-stat i { font-style: normal; font-size: 8px; line-height: 9px; opacity: 0.6; }
 
-/* ---------- matrix: terminal corridor ---------- */
+/* ---------- matrix: digital rain ---------- */
 .tv-root[data-skin='matrix'] .tv-body { padding-bottom: 0; }
+.tv-root[data-skin='matrix'] .tv-rail-spacer {
+  background: linear-gradient(180deg, rgba(3, 12, 6, 0.92), rgba(1, 5, 3, 0.99));
+  box-shadow: inset 0 1px 0 rgba(61, 255, 136, 0.06);
+}
 .tv-matrix {
   position: relative;
   display: flex;
   box-sizing: border-box;
-  gap: 10px;
-  height: 56px;
+  gap: 0;
+  height: 64px;
   margin: 0;
-  padding: 2px 0;
+  padding: 0;
   overflow: hidden;
   border-radius: 7px;
-  background: radial-gradient(120% 170% at 10% 0%, #08190f 0%, #030805 58%, #020604 100%);
+  background:
+    radial-gradient(120% 160% at 18% 0%, #06180d 0%, #010704 55%, #000402 100%);
   isolation: isolate;
+}
+.tv-matrix::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: repeating-linear-gradient(180deg, rgba(120, 255, 160, 0.045) 0, rgba(120, 255, 160, 0.045) 1px, transparent 1px, transparent 3px);
+  opacity: 0.5;
+  mix-blend-mode: screen;
+}
+.tv-matrix::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 90% at 50% 50%, transparent 52%, rgba(0, 4, 2, 0.35) 100%),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.35) 0%, transparent 22%, transparent 78%, rgba(0, 0, 0, 0.45) 100%);
 }
 .tv-matrix-rain {
   position: absolute;
@@ -837,8 +862,7 @@ window.__ModuleLoader__.load({
   display: block;
   width: 100%;
   height: 100%;
-  filter: blur(0.7px);
-  opacity: 0.85;
+  opacity: 1;
 }
 .tv-term {
   position: relative;
@@ -848,29 +872,16 @@ window.__ModuleLoader__.load({
   flex-direction: column;
   justify-content: flex-end;
   min-width: 0;
-  padding: 4px 9px 4px;
+  padding: 5px 16px 5px 12px;
   overflow: hidden;
-  border: 1px solid rgba(92, 255, 154, 0.28);
-  border-radius: 6px;
-  background: linear-gradient(180deg, rgba(4, 16, 10, 0.94), rgba(2, 9, 5, 0.97));
-  box-shadow: inset 0 0 22px rgba(61, 255, 136, 0.045);
-  transition: border-color 180ms ease, box-shadow 180ms ease;
-}
-.tv-term::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: repeating-linear-gradient(180deg, rgba(150, 255, 185, 0.032) 0, rgba(150, 255, 185, 0.032) 1px, transparent 1px, transparent 3px);
-  opacity: 0.6;
+  background: linear-gradient(90deg, rgba(0, 7, 3, 0.58) 0%, rgba(0, 7, 3, 0.44) 48%, rgba(0, 7, 3, 0.22) 76%, rgba(0, 7, 3, 0.04) 100%);
+  transition: background 180ms ease;
 }
 .tv-term[data-done='1'] {
-  border-color: rgba(140, 255, 178, 0.42);
-  box-shadow: inset 0 0 22px rgba(61, 255, 136, 0.08);
+  background: linear-gradient(90deg, rgba(0, 14, 7, 0.9) 0%, rgba(2, 24, 11, 0.74) 55%, rgba(2, 20, 10, 0.3) 100%);
 }
 .tv-term[data-fail='1'] {
-  border-color: rgba(255, 100, 88, 0.62);
-  box-shadow: inset 0 0 22px rgba(255, 80, 70, 0.1);
+  background: linear-gradient(90deg, rgba(14, 2, 2, 0.9) 0%, rgba(20, 3, 3, 0.74) 55%, rgba(14, 2, 2, 0.3) 100%);
 }
 .tv-term-clip {
   position: relative;
@@ -879,40 +890,44 @@ window.__ModuleLoader__.load({
   align-items: flex-end;
   min-height: 0;
   overflow: hidden;
-  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.58) 0, rgba(0, 0, 0, 0.86) 46%, #000 100%);
-  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.58) 0, rgba(0, 0, 0, 0.86) 46%, #000 100%);
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.45) 0, rgba(0, 0, 0, 0.82) 34%, #000 100%);
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.45) 0, rgba(0, 0, 0, 0.82) 34%, #000 100%);
 }
 .tv-term-clip[data-short='1'] { align-items: center; }
 .tv-term-text {
   display: block;
   margin: 0;
   overflow-wrap: anywhere;
-  color: rgba(168, 255, 196, 0.72);
+  color: rgba(196, 255, 214, 0.92);
   font-family: ui-monospace, SFMono-Regular, Menlo, "PingFang SC", "Noto Sans SC", monospace;
-  font-size: 11px;
-  line-height: 13.4px;
+  font-size: 11.5px;
+  letter-spacing: 0.01em;
+  line-height: 14px;
   white-space: pre-wrap;
   word-break: break-word;
+  text-shadow: 0 1px 1px #000, 0 0 7px rgba(0, 10, 4, 0.98), 0 0 16px rgba(0, 18, 8, 0.85);
 }
 .tv-term-tail {
-  color: #effff5;
-  text-shadow: 0 0 6px rgba(61, 255, 136, 0.55);
+  color: #f0fff5;
+  text-shadow: 0 0 6px rgba(61, 255, 136, 0.7), 0 0 14px rgba(61, 255, 136, 0.35);
 }
 .tv-term-cursor {
   display: inline-block;
-  width: 5px;
-  height: 10px;
+  width: 6px;
+  height: 11px;
   margin-left: 2px;
-  background: #b9ff5c;
+  background: #9dff6a;
+  box-shadow: 0 0 8px rgba(120, 255, 140, 0.65);
   vertical-align: -1px;
   animation: tv-cursor 1.06s steps(2, start) infinite;
 }
 .tv-term-empty {
   margin: 0;
-  color: rgba(120, 220, 155, 0.5);
+  color: rgba(130, 230, 165, 0.55);
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 10px;
   line-height: 12.6px;
+  text-shadow: 0 1px 1px #000;
 }
 .tv-cmd {
   position: relative;
@@ -923,10 +938,10 @@ window.__ModuleLoader__.load({
   justify-content: flex-end;
   gap: 1px;
   min-width: 0;
-  padding: 3px 0 3px 10px;
+  padding: 3px 8px 3px 12px;
   overflow: hidden;
-  border-left: 1px solid rgba(61, 255, 136, 0.16);
-  background: linear-gradient(90deg, rgba(3, 12, 7, 0.72), rgba(3, 8, 5, 0.5));
+  background: linear-gradient(90deg, rgba(0, 7, 3, 0.12) 0%, rgba(0, 7, 3, 0.62) 26%, rgba(0, 7, 3, 0.86) 100%);
+  box-shadow: inset 1px 0 0 rgba(61, 255, 136, 0.1);
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 .tv-cmd-head {
@@ -935,55 +950,57 @@ window.__ModuleLoader__.load({
   align-items: center;
   justify-content: space-between;
   margin-bottom: 1px;
-  color: rgba(120, 220, 155, 0.5);
+  color: rgba(130, 230, 165, 0.55);
   font-size: 8px;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.16em;
   line-height: 9px;
   text-transform: uppercase;
+  text-shadow: 0 1px 1px #000;
 }
 .tv-cmd-row {
   display: flex;
   align-items: baseline;
   gap: 4px;
   min-width: 0;
-  color: rgba(150, 220, 172, 0.72);
+  color: rgba(170, 240, 190, 0.8);
   font-size: 9.5px;
   line-height: 11.5px;
   white-space: nowrap;
+  text-shadow: 0 1px 1px #000;
 }
 .tv-cmd-row i {
   flex: none;
-  color: rgba(92, 200, 130, 0.65);
+  color: rgba(120, 235, 155, 0.75);
   font-style: normal;
 }
 .tv-cmd-row b {
   flex: 0 0 auto;
-  color: rgba(196, 255, 214, 0.82);
+  color: rgba(220, 255, 232, 0.9);
   font-weight: 500;
 }
 .tv-cmd-row em {
   flex: 1 1 auto;
   min-width: 0;
   overflow: hidden;
-  color: rgba(120, 190, 148, 0.6);
+  color: rgba(150, 225, 172, 0.74);
   font-style: normal;
   text-overflow: ellipsis;
 }
 .tv-cmd-row u {
   flex: none;
   margin-left: auto;
-  color: rgba(110, 175, 135, 0.58);
+  color: rgba(125, 200, 150, 0.6);
   font-size: 8.5px;
   text-decoration: none;
 }
 .tv-cmd-row[data-state='running'] i {
-  color: #b9ff5c;
+  color: #c9ff6a;
   animation: tv-live 1.1s ease-in-out infinite;
 }
 .tv-cmd-row[data-state='failed'] b { color: #ff9a90; }
 .tv-cmd-row[data-state='failed'] i { color: #ff6b60; }
 .tv-cmd-none {
-  color: rgba(120, 200, 150, 0.42);
+  color: rgba(130, 220, 160, 0.5);
   font-size: 9px;
   line-height: 12px;
 }
@@ -2386,6 +2403,7 @@ window.__ModuleLoader__.load({
         ctx.textBaseline = 'middle';
         ctx.fillText(ob.ch, x, topY + bh * 0.58);
         ctx.globalAlpha = 1;
+        ctx.shadowBlur = 0;
       };
 
       const drawCar = (car, lane, z, width, bob) => {
@@ -3001,7 +3019,7 @@ window.__ModuleLoader__.load({
     /* ---------- matrix: terminal corridor ---------- */
 
     /* Decorative rain only. Real reasoning text never enters this pool. */
-    const MATRIX_DECO = '01<>{}[]/\\|=+*#$%&';
+    const MATRIX_DECO = '01ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾖﾗﾘﾙﾚﾛﾜﾝ<>{}[]/\\|=+*#$%&';
 
     function matrixDecoGlyph(index) {
       if (MATRIX_DECO.length === 0) return '';
@@ -3090,23 +3108,23 @@ window.__ModuleLoader__.load({
       const now = performance.now();
       let st = canvas.__rain;
       if (!st || st.w !== width || st.h !== height) {
-        const columns = Math.max(12, Math.floor(width / 24));
-        const rain = [];
-        for (let index = 0; index < columns; index += 1) {
-          const near = index % 4 === 0;
-          rain.push({
-            x: 4 + Math.random() * Math.max(4, width - 8),
-            y: Math.random() * height,
-            speed: near ? 26 + Math.random() * 18 : 12 + Math.random() * 12,
-            near: near,
-            seed: Math.floor(Math.random() * 97),
-            tick: 0,
-            trail: near ? 4 : 3
+        const gap = 9;
+        const count = Math.max(16, Math.floor(width / gap));
+        const drops = [];
+        for (let index = 0; index < count; index += 1) {
+          drops.push({
+            x: gap * 0.5 + index * gap,
+            y: -140 + Math.random() * (height + 150),
+            speed: 34 + Math.random() * 78,
+            len: 7 + Math.floor(Math.random() * 11),
+            seed: Math.floor(Math.random() * 907),
+            bright: Math.random() < 0.2,
+            alive: Math.random() < 0.94
           });
         }
         st = canvas.__rain = {
-          w: width, h: height, last: now, painted: 0, energy: 0,
-          columns: rain, sweep: 0, start: 0, done: 0, fail: 0,
+          w: width, h: height, last: now, painted: 0, energy: 0, drops: drops,
+          sweep: 0, start: 0, done: 0, fail: 0,
           seenStep: typeof (extras && extras.step) === 'number' ? extras.step : 0,
           seenStart: (extras && extras.lastStartAt) || 0,
           seenDone: (extras && extras.lastDoneAt) || 0,
@@ -3122,7 +3140,7 @@ window.__ModuleLoader__.load({
       const e = extras || {};
       const reduced = prefersReduced();
       const target = matrixEnergy(cps);
-      st.energy += (target - st.energy) * Math.min(1, dt * (target > st.energy ? 6 : 0.85));
+      st.energy += (target - st.energy) * Math.min(1, dt * (target > st.energy ? 6 : 0.8));
       const energy = st.energy;
       if (e.step !== st.seenStep) { st.seenStep = e.step; st.sweep = 1; }
       if (e.lastStartAt !== st.seenStart) { st.seenStart = e.lastStartAt; st.start = 1; }
@@ -3133,73 +3151,80 @@ window.__ModuleLoader__.load({
       st.done = Math.max(0, st.done - dt * 2.2);
       st.fail = Math.max(0, st.fail - dt * 2.4);
 
+      const head = 'rgba(228, 255, 236, 1)';
+      const body = 'rgba(74, 255, 138, 0.92)';
+      const dim = 'rgba(40, 214, 104, 0.66)';
+      const font = '11px ui-monospace, SFMono-Regular, Menlo, monospace';
+
       if (reduced) {
-        /* Static field; no motion, no spawning. */
+        /* Static frame: same glyph field, no motion. */
         ctx.clearRect(0, 0, width, height);
-        ctx.font = '9px ui-monospace, SFMono-Regular, Menlo, monospace';
-        ctx.fillStyle = 'rgba(61, 255, 136, 0.16)';
-        for (const column of st.columns) {
-          for (let k = 0; k < column.trail; k += 1) {
-            const y = column.y - k * 8;
+        ctx.font = font;
+        for (const drop of st.drops) {
+          for (let k = 0; k < drop.len; k += 1) {
+            const y = drop.y - k * 10;
             if (y < 0 || y > height) continue;
-            ctx.fillText(matrixDecoGlyph(column.seed + k), column.x, y);
+            ctx.fillStyle = k === 0 ? 'rgba(190, 255, 210, 0.5)' : dim;
+            ctx.fillText(matrixDecoGlyph(drop.seed + k * 3), drop.x, y);
           }
         }
         return;
       }
 
-      /* Fade previous glyphs instead of flooding the panel with a flat color. */
-      ctx.globalCompositeOperation = 'destination-out';
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.2)';
-      ctx.fillRect(0, 0, width, height);
-      ctx.globalCompositeOperation = 'source-over';
-
-      const boost = 0.65 + energy * 0.7 + st.start * 0.6;
-      const motion = energy > 0.02 ? 0.22 + energy * 1.1 : 0;
-      for (const column of st.columns) {
-        if (motion > 0) {
-          column.y += column.speed * motion * dt;
-          column.tick += column.speed * motion * dt;
-          if (column.tick >= 9) {
-            column.tick = 0;
-            column.seed = (column.seed + 1) % 997;
-          }
-          if (column.y - column.trail * 8 > height) {
-            column.y = -Math.random() * 40;
-            column.x = 4 + Math.random() * Math.max(4, width - 8);
-            column.speed = column.near ? 34 + Math.random() * 26 : 14 + Math.random() * 16;
-            column.seed = Math.floor(Math.random() * 97);
-          }
+      ctx.clearRect(0, 0, width, height);
+      ctx.font = font;
+      const speedScale = 0.55 + energy * 1.25 + st.start * 0.4;
+      for (const drop of st.drops) {
+        if (!drop.alive) continue;
+        drop.y += drop.speed * speedScale * dt;
+        if (drop.y - drop.len * 10 > height + 14) {
+          drop.y = -140 + Math.random() * (height + 120);
+          drop.speed = 32 + Math.random() * 80;
+          drop.len = 7 + Math.floor(Math.random() * 11);
+          drop.seed = Math.floor(Math.random() * 907);
+          drop.bright = Math.random() < 0.2;
+          drop.alive = Math.random() < 0.94;
         }
-        ctx.font = column.near
-          ? '9px ui-monospace, SFMono-Regular, Menlo, monospace'
-          : '7.5px ui-monospace, SFMono-Regular, Menlo, monospace';
-        for (let k = 0; k < column.trail; k += 1) {
-          const y = column.y - k * 9;
-          if (y < -4 || y > height + 4) continue;
-          const fade = 1 - k / column.trail;
-          const alpha = (column.near ? 0.30 : 0.17) * fade * boost;
-          ctx.fillStyle = k === 0 && column.near
-            ? 'rgba(198, 255, 214, ' + Math.min(0.4, alpha * 1.6) + ')'
-            : 'rgba(61, 255, 136, ' + Math.max(0.02, alpha) + ')';
-          ctx.fillText(matrixDecoGlyph(column.seed + k), column.x, y);
+        for (let k = 0; k < drop.len; k += 1) {
+          const y = drop.y - k * 10;
+          if (y < -2 || y > height + 10) continue;
+          const fade = 1 - k / drop.len;
+          if (k === 0) {
+            ctx.fillStyle = head;
+            ctx.globalAlpha = drop.bright ? 1 : 0.92;
+            ctx.shadowColor = 'rgba(88, 255, 140, 0.55)';
+            ctx.shadowBlur = drop.bright ? 7 : 4;
+          } else {
+            ctx.fillStyle = fade > 0.55 ? body : dim;
+            ctx.globalAlpha = Math.max(0.16, Math.pow(fade, 1.15) * (0.72 + energy * 0.28));
+          }
+          ctx.fillText(matrixDecoGlyph(drop.seed + k * 3), drop.x, y);
         }
+        ctx.globalAlpha = 1;
       }
+
+      /* Green bloom near the top edge, like a CRT. */
+      const bloom = ctx.createLinearGradient(0, 0, 0, height);
+      bloom.addColorStop(0, 'rgba(46, 255, 122, ' + (0.05 + energy * 0.05) + ')');
+      bloom.addColorStop(0.62, 'rgba(20, 120, 60, 0.02)');
+      bloom.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = bloom;
+      ctx.fillRect(0, 0, width, height);
 
       if (st.sweep > 0) {
         const x = (1 - st.sweep) * width;
-        const grad = ctx.createLinearGradient(Math.max(0, x - 26), 0, x + 2, 0);
+        const grad = ctx.createLinearGradient(Math.max(0, x - 30), 0, x + 2, 0);
         grad.addColorStop(0, 'rgba(61, 255, 136, 0)');
-        grad.addColorStop(1, 'rgba(190, 255, 210, ' + (0.18 * st.sweep) + ')');
+        grad.addColorStop(1, 'rgba(210, 255, 224, ' + (0.22 * st.sweep) + ')');
         ctx.fillStyle = grad;
-        ctx.fillRect(Math.max(0, x - 26), 0, 28, height);
+        ctx.fillRect(Math.max(0, x - 30), 0, 32, height);
       }
       if (st.done > 0) {
-        ctx.fillStyle = 'rgba(160, 255, 190, ' + (st.done * 0.16) + ')';
+        ctx.fillStyle = 'rgba(190, 255, 212, ' + (st.done * 0.18) + ')';
         ctx.fillRect(0, height * 0.5, width, 2);
       }
       if (st.fail > 0) {
-        ctx.fillStyle = 'rgba(255, 74, 62, ' + (st.fail * 0.07) + ')';
+        ctx.fillStyle = 'rgba(255, 74, 62, ' + (st.fail * 0.08) + ')';
         ctx.fillRect(0, 0, width, height);
       }
     }

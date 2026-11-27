@@ -686,7 +686,8 @@ test('matrixTail 不拆英文单词、不插入字符间隔', () => {
 });
 
 test('真实文本与装饰字符池相互隔离', () => {
-  assert.match(api.MATRIX_DECO, /^[0-9A-Za-z<>{}[\]\/\\|=+*#$%&]+$/);
+  /* 允许半角片假名（Matrix 观感），但不得混入真实文本用的 CJK 统一表意文字。 */
+  assert.match(api.MATRIX_DECO, /^[0-9A-Za-z\uFF66-\uFF9D<>{}[\]\/\\|=+*#$%&]+$/);
   assert.ok(!/[\u4e00-\u9fff]/.test(api.MATRIX_DECO));
   for (let index = 0; index < 40; index += 1) {
     const glyph = api.matrixDecoGlyph(index);
