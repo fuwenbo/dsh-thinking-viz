@@ -4,6 +4,8 @@
 
 提供六种外观：极光（平静流）、矩阵（全幅数字雨）、小恐龙（像素恐龙字符跑酷）、赛车（追尾视角、双车竞速躲避字符）、机械工坊（像素流水线）、深海探测（声呐与潜艇）；可跟随系统明暗，也可手动固定浅色/深色。不跑会话时，也能在「插件 → @local/dsh-thinking-viz 详情页」直接改这些设置。1.0.0 起六种外观共用同一套 118px 卡片骨架与 30fps 绘制上限，见 `VISUAL-SPEC.md`。
 
+![矩阵外观：全幅数字雨 + 真实思考文本 + 右侧命令列](docs/matrix.png)
+
 ## 它显示什么
 
 | 区域 | 数据来源 | 说明 |
@@ -135,12 +137,41 @@ Aurora 与 Matrix 的每一帧都由本次会话的真实数据驱动：字符�
 
 ## 安装
 
+### 从 Git 克隆（推荐）
+
 ```bash
-# 在 Harness 的插件管理里，把这个目录作为 bundle 安装
+git clone https://github.com/<你的账号>/dsh-thinking-viz.git
+```
+
+然后：
+
+1. 完全退出 DSH；
+2. 重新打开 DSH → **插件（Plugins）→ Add plugin / 安装 bundle** → 选择克隆下来的 `dsh-thinking-viz` 文件夹；
+3. 再完全退出并重开一次 DSH（Client 半边只在启动时装配）；
+4. 打开任意会话发一条会思考的消息，输入框上方就会出现面板。
+
+更新：`git pull` 后重启 DSH 即可。
+
+### 压缩包
+
+从 GitHub Releases 下载 `dsh-thinking-viz-1.0.1.zip`，解压到长期保留的目录，同样用 **Add plugin** 选择该目录，然后重启。
+
+### 开发
+
+```bash
+node --check client.js
+node --test test/smoke.mjs        # 75 项
+node preview/build.mjs            # 预览工装（需要 /tmp/tv-preview 的 react/esbuild）
+node test/integration.mjs         # 32 项，需要 Playwright
+```
+
+维护者也可以直接在本机用：
+
+```bash
 # plugin_manager action=install_bundle target=<本目录绝对路径>
 ```
 
-Client 半边在 DSH 启动时装配，安装或更新后需要重启 DSH。已安装在 `desktop` profile。
+安装后设置有两个入口：面板右上角齿轮；或 **插件 → @local/dsh-thinking-viz 详情页** 的「思考看板设置」。
 
 ## 为什么不做「概率 / 层数 / 注意力」
 
