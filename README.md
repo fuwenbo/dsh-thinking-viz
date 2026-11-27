@@ -162,10 +162,10 @@ git clone https://github.com/<你的账号>/dsh-thinking-viz.git
 
 ```bash
 node --check client.js
-node --test test/smoke.mjs        # 92 项
+node --test test/smoke.mjs        # 93 项
 node preview/build.mjs            # 预览工装（需要 /tmp/tv-preview 的 react/esbuild）
 node test/integration.mjs         # 48 项，需要 Playwright
-node test/pixel-engine.mjs        # 10 项，需要 Playwright
+node test/pixel-engine.mjs        # 12 项，需要 Playwright
 ```
 
 维护者也可以直接在本机用：
@@ -219,7 +219,7 @@ VISUAL-01/02/03 三条分支的改动最后收进当前分支，统一成一套�
 - **断点**：容器 ≤700px 隐藏 cps、实时点、第三条活动，≤560px 隐藏耗时；520px 仍保留阶段、轮次·步数与核心文本。
 - **主题**：Aurora 深浅两套完整配色；Matrix 在浅色宿主下仍是深色终端；Racing 舞台固定深色、右侧文字跟随宿主；切换后 Canvas 会重绘。
 - **性能**：所有皮肤共用 30fps 绘制门限；实测（920/DPR2、3s）clear/fill 帧率 27–30fps、长任务 0、单 Canvas、堆增量 <1MB；页面隐藏与 `prefers-reduced-motion` 分别降载/静止。
-- **测试**：92 项 smoke + 48 项 integration + 10 项像素专项；`VISUAL-SPEC.md` 记录契约，`VISUAL-CHANGELOG.md` 记录每次迭代与验收状态。
+- **测试**：93 项 smoke + 48 项 integration + 12 项像素专项；`VISUAL-SPEC.md` 记录契约，`VISUAL-CHANGELOG.md` 记录每次迭代与验收状态。
 
 ## PIXEL-01：Pixel Theme Engine
 
@@ -239,9 +239,9 @@ VISUAL-01/02/03 三条分支的改动最后收进当前分支，统一成一套�
 | `index.js` | Host 半边，空实现（无服务/工具/路由） |
 | `cordis.patch.yml` | bundle 补丁，插入 `@local/dsh-thinking-viz` 一行 |
 | `locale/*.json` | 插件市场里显示的名称与描述 |
-| `test/smoke.mjs` | 纯逻辑与注册测试（`node --test`，92 项） |
+| `test/smoke.mjs` | 纯逻辑与注册测试（`node --test`，93 项） |
 | `test/integration.mjs` | 集成验收：四档宽度、rail、主题、reduced-motion、切换（Playwright，48 项，含两个像素皮肤） |
-| `test/pixel-engine.mjs` | 像素引擎专项：渲染、动画推进、680px、浅色、reduced-motion、8 卡设置（Playwright，10 项） |
+| `test/pixel-engine.mjs` | 像素引擎专项：渲染、动画推进、680px、浅色、760/920 文本避让角色、reduced-motion、8 卡设置（Playwright，12 项） |
 | `preview/` | 视觉预览工装（真实 React + 假数据），只用于排版自查 |
 | `VISUAL-SPEC.md` | 所有皮肤共用的卡片骨架、断点、主题、性能与数据真实性契约 |
 | `VISUAL-CHANGELOG.md` | 四次视觉迭代的改动、测试与验收状态 |

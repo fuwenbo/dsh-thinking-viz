@@ -82,6 +82,26 @@ await check('680px frame stays 118 and text is present', async () => {
 });
 await narrow.page.close();
 
+for (const panel of [760, 920]) {
+  const framed = await open(panel, 'dark');
+  await check(`${panel}px text clears the actor`, async () => {
+    const r = await framed.page.evaluate(() => {
+      const root = document.querySelector('.tv-pixel');
+      const text = document.querySelector('.tv-pixel-text');
+      const box = root.getBoundingClientRect();
+      const width = Math.round(box.width);
+      const scale = Math.floor(Math.min(width / 448, 64 / 32));
+      const offset = Math.floor((width - 448 * scale) / 2);
+      const actorX = box.left + offset + 298 * scale;
+      const right = text.getBoundingClientRect().right;
+      return { width, scale, gap: actorX - right };
+    });
+    assert.equal(r.scale, panel === 760 ? 1 : 2);
+    assert.ok(r.gap >= 4, `actor overlap ${(-r.gap).toFixed(1)}px`);
+  });
+  await framed.page.close();
+}
+
 const light = await open(920, 'light');
 await check('pixel scene stays legible on a light host', async () => {
   const colors = await light.page.evaluate(() => {

@@ -1,5 +1,12 @@
 # PIXEL-CHANGELOG
 
+## 1.1.1 — 文本与角色让位修复
+
+- 新增 `pixelTextInset(cssWidth, offsetX, scale, actorX)`：按整数缩放后的实际角色位置计算文本右内边距，考虑 letterbox 偏移。
+- `PixelSkin` 用 `ResizeObserver` 监听卡片宽度，把计算结果以内联 `right` 写给 `.tv-pixel-text`；CSS 百分比只作首帧兜底。
+- 修复 760px 面板（1× 缩放、左右各 156px 黑边）时最后一行压住角色约 48px 的问题；920px 仍保持 8px 间隙。
+- 新增回归：smoke 93 项（`pixelTextInset` 精确值）、像素专项 12 项（760/920 文本与角色间距）。
+
 ## 1.1.0 — PIXEL-01 引擎与两个 Demo
 
 新增：

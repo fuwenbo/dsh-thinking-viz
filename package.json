@@ -1,6 +1,6 @@
 {
   "name": "@local/dsh-thinking-viz",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "private": true,
   "type": "module",
   "description": "Live thinking panel for DSH conversations: aurora, matrix, dino, racing, factory, deep-sea plus a pixel theme engine with two demo themes, all driven by real session data.",

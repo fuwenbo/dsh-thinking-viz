@@ -2651,6 +2651,17 @@ window.__ModuleLoader__.load({
       };
     }
 
+    // Right padding for the text overlay so it never runs under the actor.
+    // The actor lives in scene pixels, the overlay in CSS pixels, so the
+    // letterboxing introduced by integer scaling must be accounted for.
+    function pixelTextInset(cssWidth, offsetX, scale, actorX) {
+      const width = Math.max(1, Number(cssWidth) || 0);
+      const s = Math.max(0.01, Number(scale) || 1);
+      const gap = Math.max(6, Math.round(s * 4));
+      const raw = width - (Number(offsetX) + Number(actorX) * s) + gap;
+      return Math.round(Math.max(48, Math.min(width * 0.55, raw)));
+    }
+
     function pixelLayerOrder(layers) {
       const list = Array.isArray(layers) ? layers : [];
       const picked = [];
@@ -3138,6 +3149,7 @@ window.__ModuleLoader__.load({
         layout: { scene: 'wide', textSide: 'left' },
         scene: {
           logical: { width: 448, height: 32 },
+          characterX: 298,
           layers: [
             pixelBackgroundLayer('bg', options.colors.bg),
             pixelScenery(options.colors, options.kind),
@@ -3177,9 +3189,34 @@ window.__ModuleLoader__.load({
       const signals = props.signals;
       const theme = PIXEL_REGISTRY.get(props.themeId) || PIXEL_THEMES[0];
       const canvasRef = React.useRef(null);
+      const wrapRef = React.useRef(null);
       const runtimeRef = React.useRef(null);
+      const [textRight, setTextRight] = React.useState(0);
       const liveRef = React.useRef({ signals: signals });
       liveRef.current = { signals: signals };
+
+      React.useEffect(function () {
+        const el = wrapRef.current;
+        if (!el) return undefined;
+        const update = function () {
+          const view = pixelViewport(
+            theme.scene.logical.width,
+            theme.scene.logical.height,
+            el.clientWidth,
+            el.clientHeight,
+            1
+          );
+          setTextRight(pixelTextInset(el.clientWidth, view.offsetX, view.scale, theme.scene.characterX || 298));
+        };
+        update();
+        if (typeof ResizeObserver !== 'undefined') {
+          const observer = new ResizeObserver(update);
+          observer.observe(el);
+          return function () { observer.disconnect(); };
+        }
+        window.addEventListener('resize', update);
+        return function () { window.removeEventListener('resize', update); };
+      }, [theme]);
 
       React.useEffect(function () {
         const canvas = canvasRef.current;
@@ -3270,12 +3307,12 @@ window.__ModuleLoader__.load({
       const head = chars.slice(0, Math.max(0, chars.length - 12)).join('');
       return h(
         'div',
-        { className: 'tv-pixel', 'data-pixel-theme': theme.id },
+        { className: 'tv-pixel', 'data-pixel-theme': theme.id, ref: wrapRef },
         h('canvas', { ref: canvasRef, 'aria-hidden': 'true' }),
         h('div', { className: 'tv-pixel-scrim', 'aria-hidden': 'true' }),
         h(
           'div',
-          { className: 'tv-pixel-text' },
+          { className: 'tv-pixel-text', style: textRight > 0 ? { right: textRight + 'px' } : null },
           h('span', { className: 'tv-pixel-tag' }, t('pixel.live')),
           h(
             'p',
@@ -5518,6 +5555,7 @@ window.__ModuleLoader__.load({
         workTitle: workTitle,
         PIXEL_LAYERS: PIXEL_LAYERS,
         pixelViewport: pixelViewport,
+        pixelTextInset: pixelTextInset,
         pixelLayerOrder: pixelLayerOrder,
         pixelFrameRect: pixelFrameRect,
         validatePixelTheme: validatePixelTheme,

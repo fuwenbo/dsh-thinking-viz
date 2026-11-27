@@ -977,6 +977,20 @@ test('pixelViewport 窄容器允许小数缩放且不越界', () => {
   assert.ok(view.drawWidth <= 200);
 });
 
+test('pixelTextInset 按角色实际位置为文本留出空隙', () => {
+  const wide = api.pixelViewport(448, 32, 760, 64, 1);
+  const inset760 = api.pixelTextInset(760, wide.offsetX, wide.scale, 298);
+  assert.equal(inset760, 312);
+  assert.ok(760 - inset760 <= 454 - 4);
+
+  const full = api.pixelViewport(448, 32, 920, 64, 1);
+  const inset920 = api.pixelTextInset(920, full.offsetX, full.scale, 298);
+  assert.equal(inset920, 320);
+  assert.ok(920 - inset920 <= full.offsetX + 298 * full.scale - 4);
+
+  assert.equal(api.pixelTextInset(200, 0, 0.42, 298), 81);
+});
+
 test('pixelLayerOrder 过滤隐藏层并按 order 排序', () => {
   const layers = [
     { id: 'c', order: 3 },
