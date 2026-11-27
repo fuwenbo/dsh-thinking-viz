@@ -142,7 +142,7 @@ Aurora 与 Matrix 的每一帧都由本次会话的真实数据驱动：字符�
 ### 从 Git 克隆（推荐）
 
 ```bash
-git clone https://github.com/<你的账号>/dsh-thinking-viz.git
+git clone https://github.com/fuwenbo/dsh-thinking-viz.git
 ```
 
 然后：
@@ -156,7 +156,7 @@ git clone https://github.com/<你的账号>/dsh-thinking-viz.git
 
 ### 压缩包
 
-从 GitHub Releases 下载 `dsh-thinking-viz-1.0.1.zip`，解压到长期保留的目录，同样用 **Add plugin** 选择该目录，然后重启。
+从 GitHub Releases 下载 `dsh-thinking-viz-1.2.2.zip`，解压到长期保留的目录，同样用 **Add plugin** 选择该目录，然后重启。
 
 ### 开发
 
