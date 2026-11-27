@@ -40,7 +40,7 @@
 
 可设置：
 
-- 外观：极光 / 矩阵 / 小恐龙 / 赛车 / 机械工坊 / 深海探测 / 像素实验室 / 像素森林（8 张卡，点一下立即生效：设置区自动收起、折叠的面板会展开，马上能看到动画）
+- 外观：极光 / 矩阵 / 小恐龙 / 赛车 / 机械工坊 / 深海探测 / 像素实验室 / 像素森林 / 交界地 / 生存协议 / 罪恶都市夜 / 西游神话 / 魔法学院 / 复仇者指挥中心（14 张卡，点一下立即生效：设置区自动收起、折叠的面板会展开，马上能看到动画）
 - 卡片明暗：跟随外观场景（小恐龙、机械工坊为浅色卡片；极光、矩阵、赛车、深海与六款像素主题为深色卡片）
 - 显示活动轨迹：开 / 关（旧键仍兼容，控制第三条活动轨的显隐）
 
@@ -162,9 +162,9 @@ git clone https://github.com/<你的账号>/dsh-thinking-viz.git
 
 ```bash
 node --check client.js
-node --test test/smoke.mjs        # 93 项
+node --test test/smoke.mjs        # 94 项
 node preview/build.mjs            # 预览工装（需要 /tmp/tv-preview 的 react/esbuild）
-node test/integration.mjs         # 48 项，需要 Playwright
+node test/integration.mjs         # 102 项，需要 Playwright
 node test/pixel-engine.mjs        # 12 项，需要 Playwright
 ```
 
@@ -204,7 +204,7 @@ Aurora 从「四条正弦光带」改成一块有纵深的极光天幕，仍然�
 - **右侧信号列**：150px，低存在感，显示真实推理字数、工具数、输出字数与 12 根节拍柱（由真实字符增量分桶）；容器 ≤700px 隐藏，优先文本。
 - **能量与相位**：`auroraEnergy(cps, phase)` 把真实字符速率映射成亮度/幅度/漂移速度；thinking 低–中、tools 向右轻微聚拢、answer 亮度提高并带暖色、waiting 逐渐平静；工具开始/完成/失败、Step 切换、进入回答各有独立的 0.6–1.6s 包络，开始与完成、失败不混用。
 - **性能**：Canvas 30fps 节流，页面隐藏跳过绘制，`prefers-reduced-motion` 下取消漂移/粒子/事件动画、只保留静态三层光幕与文字；不新增依赖。
-- **测试**：新增 10 项，共 75 项；覆盖三层 spec、DPR≤2、缓存键、能量 floor/封顶、12 根柱、文本窗口、事件区分、浅/深背景、源码检查（离屏/30fps/hidden/reduced/no filter）与 68%/150px/700px 布局。
+- **测试**：当时新增 10 项，累计 75 项；覆盖三层 spec、DPR≤2、缓存键、能量 floor/封顶、12 根柱、文本窗口、事件区分、浅/深背景、源码检查（离屏/30fps/hidden/reduced/no filter）与 68%/150px/700px 布局。
 
 预览（假会话，只做版式自查）：`preview/out/aurora-920.png`、`aurora-800.png`、`aurora-680.png`、`aurora-waiting.png`。真实 DSH 会话截图仍需重启后在已登录窗口确认。
 
@@ -218,7 +218,7 @@ VISUAL-01/02/03 三条分支的改动最后收进当前分支，统一成一套�
 - **断点**：容器 ≤700px 隐藏 cps、实时点、第三条活动，≤560px 隐藏耗时；520px 仍保留阶段、轮次·步数与核心文本。
 - **卡片明暗**：由场景决定，不读系统主题。Aurora/Matrix/Racing 固定深色；Dino/Factory 为浅色卡片；切换外观时整张卡片同步换色。
 - **性能**：所有皮肤共用 30fps 绘制门限；实测（920/DPR2、3s）clear/fill 帧率 27–30fps、长任务 0、单 Canvas、堆增量 <1MB；页面隐藏与 `prefers-reduced-motion` 分别降载/静止。
-- **测试**：93 项 smoke + 48 项 integration + 12 项像素专项；`VISUAL-SPEC.md` 记录契约，`VISUAL-CHANGELOG.md` 记录每次迭代与验收状态。
+- **测试**：94 项 smoke + 102 项 integration + 12 项像素专项；`VISUAL-SPEC.md` 记录契约，`VISUAL-CHANGELOG.md` 记录每次迭代与验收状态。
 
 ## PIXEL-01：Pixel Theme Engine
 
@@ -251,7 +251,7 @@ VISUAL-01/02/03 三条分支的改动最后收进当前分支，统一成一套�
 | `index.js` | Host 半边，空实现（无服务/工具/路由） |
 | `cordis.patch.yml` | bundle 补丁，插入 `@local/dsh-thinking-viz` 一行 |
 | `locale/*.json` | 插件市场里显示的名称与描述 |
-| `test/smoke.mjs` | 纯逻辑与注册测试（`node --test`，93 项） |
+| `test/smoke.mjs` | 纯逻辑与注册测试（`node --test`，94 项） |
 | `test/integration.mjs` | 集成验收：四档宽度、rail、皮肤明暗、折叠高度、reduced-motion、切换（Playwright，102 项，覆盖 11 个皮肤） |
 | `test/pixel-engine.mjs` | 像素引擎专项：渲染、动画推进、680px、浅色、760/920 文本避让角色、reduced-motion、14 卡设置（Playwright，12 项） |
 | `preview/` | 视觉预览工装（真实 React + 假数据），只用于排版自查 |
@@ -270,7 +270,7 @@ node --test test/smoke.mjs
 node test/pixel-engine.mjs   # 需要 preview/build.mjs 先构建
 ```
 
-测试覆盖：默认展开（忽略旧版折叠键）、千分位、尾部截断、跨段拼接、快照重放去重、节奏分桶、真实到达时间记账、阶段判定、轮次归属、工具开始/结束耗时、块拆分、设置归一化/持久化/发布、详情页归属判断、皮肤明暗判定、十四种皮肤注册、折叠读取、两个插槽的注册、缺 `useChat` 时安全降级；工作活动层另测工具分类（含 bash 命令判定）、参数摘要、settled 节点解析、失败标记、callId 去重、跨 turn 清空、当前工作优先级；动画层另测矩阵能量、极光调色、按序取字、工位映射、深潜动作映射与 activeActivity。共 93 项（PIXEL-01 另测注册表校验、主题校验、六层顺序、帧表、11 类事件去重、PixelSkin 单循环与 reduced 静态；VISUAL-01 另测 Matrix 单一定义、事件 extras 传递、中文尾截、英文不拆、真实/装饰隔离、跨 Step 累积、完成/失败、命令列、740 隐藏、CPS 封顶与动画限幅；VISUAL-02 另测 `raceProject` 地平线/底部与宽度缩放、三车道对称、障碍尺寸连续、速度封顶、车辆不越路面且保持 110:87、玩家/对手不重叠、空闲车道、1.55s 提前变道、统一投影与 reduced-motion/障碍上限）。
+测试覆盖：默认展开（忽略旧版折叠键）、千分位、尾部截断、跨段拼接、快照重放去重、节奏分桶、真实到达时间记账、阶段判定、轮次归属、工具开始/结束耗时、块拆分、设置归一化/持久化/发布、详情页归属判断、皮肤明暗判定、十四种皮肤注册、折叠读取、两个插槽的注册、缺 `useChat` 时安全降级；工作活动层另测工具分类（含 bash 命令判定）、参数摘要、settled 节点解析、失败标记、callId 去重、跨 turn 清空、当前工作优先级；动画层另测矩阵能量、极光调色、按序取字、工位映射、深潜动作映射与 activeActivity。共 94 项（PIXEL-01 另测注册表校验、主题校验、六层顺序、帧表、11 类事件去重、PixelSkin 单循环与 reduced 静态；VISUAL-01 另测 Matrix 单一定义、事件 extras 传递、中文尾截、英文不拆、真实/装饰隔离、跨 Step 累积、完成/失败、命令列、740 隐藏、CPS 封顶与动画限幅；VISUAL-02 另测 `raceProject` 地平线/底部与宽度缩放、三车道对称、障碍尺寸连续、速度封顶、车辆不越路面且保持 110:87、玩家/对手不重叠、空闲车道、1.55s 提前变道、统一投影与 reduced-motion/障碍上限）。
 
 集成测试（VISUAL-04，需要 Playwright 与本机 Chromium）：
 
@@ -279,7 +279,7 @@ node preview/build.mjs
 node test/integration.mjs
 ```
 
-它会在 920/800/680/520 下逐皮肤（含两个 Demo 与六款主题）检查 `root/head/body/rail = 118/32/64/22` 与无横向溢出、rail 的 3/+3 与 2/+4、皮肤明暗与 32px 折叠高度、reduced-motion 静止、连续切皮肤只保留一个 Canvas；共 96 项。像素专项另跑 `node test/pixel-engine.mjs`（12 项）。`preview/` 的截图**不是**运行时验证：它用假会话喂真实组件，只检查版式与动效方向。真实 GUI 的页面截图在 1.0.x 曾成功捕获过一次（`preview/out/real-gui-1.0.0.png`）；1.2.0 的六款主题仍待重启 DSH 后在真实会话里逐款验收。
+它会在 920/800/680/520 下逐皮肤（含两个 Demo 与六款主题）检查 `root/head/body/rail = 118/32/64/22` 与无横向溢出、rail 的 3/+3 与 2/+4、皮肤明暗与 32px 折叠高度、reduced-motion 静止、连续切皮肤只保留一个 Canvas；共 102 项。像素专项另跑 `node test/pixel-engine.mjs`（12 项）。`preview/` 的截图**不是**运行时验证：它用假会话喂真实组件，只检查版式与动效方向。真实 GUI 的页面截图在 1.0.x 曾成功捕获过一次（`preview/out/real-gui-1.0.0.png`）；1.2.0 的六款主题仍待重启 DSH 后在真实会话里逐款验收。
 
 ## 边界
 

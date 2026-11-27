@@ -120,7 +120,7 @@ PIXEL_REGISTRY.register(theme);
 
 - `node --test test/smoke.mjs`：92 项，含引擎纯函数、主题校验、六层、帧表、事件映射；
 - `node test/pixel-engine.mjs`：10 项浏览器检查（渲染、动画推进、680px、浅色、reduced-motion、设置 8 卡）；
-- `node test/integration.mjs`：48 项，像素皮肤已纳入 920/800/680/520 的骨架与溢出检查。
+- `node test/integration.mjs`：102 项，像素皮肤已纳入 920/800/680/520 的骨架与溢出检查。
 
 预览图在 `preview/out/pixel-*.png`，全部是 harness 假数据，只用于版式自查，
 不代表真实 DSH 会话已验证。
