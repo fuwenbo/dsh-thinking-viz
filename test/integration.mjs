@@ -14,7 +14,6 @@ const HARNESS = 'file://' + fileURLToPath(new URL('../preview/harness.html', imp
 const CHROME = '/Users/fuwenbo/Library/Caches/ms-playwright/chromium_headless_shell-1208/chrome-headless-shell-mac-arm64/chrome-headless-shell';
 const SKINS = ['aurora', 'matrix', 'gauge', 'pixel-lab', 'pixel-grove', 'pixel-elden', 'pixel-resident', 'pixel-neon', 'pixel-myth', 'pixel-wizard', 'pixel-avengers'];
 const CANVAS = { aurora: '.tv-aurora-bg', matrix: '.tv-matrix canvas', gauge: '.tv-race-stage canvas', 'pixel-lab': '.tv-pixel canvas', 'pixel-grove': '.tv-pixel canvas', 'pixel-elden': '.tv-pixel canvas', 'pixel-resident': '.tv-pixel canvas', 'pixel-neon': '.tv-pixel canvas', 'pixel-myth': '.tv-pixel canvas', 'pixel-wizard': '.tv-pixel canvas', 'pixel-avengers': '.tv-pixel canvas' };
-const THEME_SKINS = ['aurora', 'matrix', 'gauge'];
 
 const browser = await chromium.launch({ headless: true, executablePath: CHROME, args: ['--no-sandbox'] });
 let passed = 0;
@@ -109,19 +108,37 @@ for (const [panel, expectedActs, expectedMore] of [[920, 3, '+3'], [680, 2, '+4'
   await page.close();
 }
 
-/* 8-10: theme switch repaints the canvas (aurora / matrix / gauge). */
-for (const skin of THEME_SKINS) {
-  const { page } = await open(`scene=thinking&skin=${skin}&theme=dark&panel=920&width=1000`, { wait: 1200 });
-  const canvas = page.locator(CANVAS[skin]).first();
-  const before = digest(await canvas.screenshot());
-  await page.evaluate(() => {
+/* 8-11: card tone follows the scene background, never a user theme. */
+for (const pair of [['aurora', 'dark'], ['dino', 'light'], ['factory', 'light'], ['pixel-elden', 'dark']]) {
+  const skin = pair[0];
+  const tone = pair[1];
+  const { page } = await open(`scene=thinking&skin=${skin}&panel=920&width=1000`, { wait: 900 });
+  const info = await page.evaluate(() => {
     const root = document.querySelector('.tv-root');
-    root.setAttribute('data-theme', 'light');
-    root.setAttribute('data-skin', root.getAttribute('data-skin') || 'aurora');
+    return {
+      tone: root.getAttribute('data-theme'),
+      height: Math.round(root.getBoundingClientRect().height)
+    };
   });
-  await page.waitForTimeout(700);
-  const after = digest(await canvas.screenshot());
-  check(`${skin} theme switch repaint`, () => assert.notEqual(before, after));
+  check(`${skin} card tone is ${tone}`, () => assert.equal(info.tone, tone));
+  check(`${skin} keeps the 118px frame`, () => assert.equal(info.height, 118));
+  await page.close();
+}
+
+/* 12: collapsing shrinks the card to the header row. */
+{
+  const { page } = await open('scene=thinking&skin=aurora&panel=920&width=1000', { wait: 900 });
+  const before = await page.evaluate(() => Math.round(document.querySelector('.tv-root').getBoundingClientRect().height));
+  await page.evaluate(() => {
+    const button = [...document.querySelectorAll('.tv-iconbtn')].find(b => b.getAttribute('aria-expanded') === 'true');
+    if (button) button.click();
+  });
+  await page.waitForTimeout(300);
+  const after = await page.evaluate(() => Math.round(document.querySelector('.tv-root').getBoundingClientRect().height));
+  check('collapse shrinks the card to 32px', () => {
+    assert.equal(before, 118);
+    assert.equal(after, 32);
+  });
   await page.close();
 }
 

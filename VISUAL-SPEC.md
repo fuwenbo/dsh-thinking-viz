@@ -1,6 +1,6 @@
 # VISUAL-SPEC
 
-dsh-thinking-viz 的统一视觉与布局契约。适用于全部十四种外观：极光（aurora）、矩阵（matrix）、小恐龙（dino）、赛车（gauge）、机械工坊（factory）、深海探测（deepsea）、两个像素引擎 Demo：像素实验室（pixel-lab）、像素森林（pixel-grove），以及 1.2.0 起的六款像素主题：交界地（pixel-elden）、生存协议（pixel-resident）、罪恶都市夜（pixel-neon）、西游神话（pixel-myth）、魔法学院（pixel-wizard）、复仇者指挥中心（pixel-avengers）。像素主题仍遵守本契约的 118px 骨架、断点与数据真实性要求，内部构图由 `PIXEL-ENGINE-SPEC.md` 约定。
+dsh-thinking-viz 的统一视觉与布局契约。适用于全部十四种外观：极光（aurora）、矩阵（matrix）、小恐龙（dino）、赛车（gauge）、机械工坊（factory）、深海探测（deepsea）、两个像素引擎 Demo：像素实验室（pixel-lab）、像素森林（pixel-grove），以及 1.2.0 起的六款像素主题：交界地（pixel-elden）、生存协议（pixel-resident）、罪恶都市夜（pixel-neon）、西游神话（pixel-myth）、魔法学院（pixel-wizard）、复仇者指挥中心（pixel-avengers）。卡片明暗不再由用户设置决定，而是由皮肤声明的场景色调（`skinTone`）自动选择：小恐龙、机械工坊为浅色卡片，其余为深色卡片。像素主题仍遵守本契约的 118px 骨架、断点与数据真实性要求，内部构图由 `PIXEL-ENGINE-SPEC.md` 约定。
 
 ## 1. 卡片骨架
 
@@ -14,7 +14,7 @@ dsh-thinking-viz 的统一视觉与布局契约。适用于全部十四种外观
 └──────────────────────────────────────────────┘
 ```
 
-- 高度固定在 `--tv-h-card`（118px），三块分别是 `--tv-h-head` 32、`--tv-h-body` 64、`--tv-h-rail` 22；只在模型工作时出现，空闲时为 `null`。
+- 展开高度固定在 `--tv-h-card`（118px），三块分别是 `--tv-h-head` 32、`--tv-h-body` 64、`--tv-h-rail` 22；只在模型工作时出现，空闲时为 `null`。折叠时根节点带 `data-collapsed='1'`，高度收回头部 32px，展开恢复 118px。
 - 宽度沿用 composer 变量：`min(920px, calc(100% - 2*side-clearance - 4*dock-inset))`，不另设宽度。
 - 圆角 `--dsw-radius-lg`；背景 `--dsw-specific-menu`；边框 0；`backdrop-filter: var(--dsw-menu-backdrop-filter)`。
 - 面板不得因为内容变长而改变高度；Body 内部由皮肤自己裁切或淡出。
@@ -73,7 +73,7 @@ dsh-thinking-viz 的统一视觉与布局契约。适用于全部十四种外观
 | 680 | 隐藏 cps、实时点；活动降到 2 条；极光隐藏信号列；矩阵隐藏命令列 |
 | 520 | 隐藏耗时；保留阶段、轮次·步数、核心文本、折叠/设置 |
 
-所有断点用 `@container`（容器是 `.tv-root`），不用 viewport 媒体查询。验收时用 DOM 实际高度，不看 CSS 声明：`root=118 / head=32 / body=64 / rail=22`，`scrollWidth <= clientWidth`。
+所有断点用 `@container`（容器是 `.tv-root`），不用 viewport 媒体查询。验收时用 DOM 实际高度，不看 CSS 声明：展开 `root=118 / head=32 / body=64 / rail=22`，折叠 `root=32`，`scrollWidth <= clientWidth`。
 
 ## 6. 主题
 

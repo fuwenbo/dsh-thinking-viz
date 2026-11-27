@@ -220,36 +220,39 @@ test('插槽组件在没有 useChat 时安全返回 null（不抛错）', () => 
 
 /* ---------------- v2: 设置、主题与数据层 ---------------- */
 
-test('normalizeSettings 补齐默认值并丢弃非法外观/主题', () => {
-  assert.deepEqual(api.normalizeSettings(null), { style: 'aurora', theme: 'auto', tools: true });
+test('normalizeSettings 补齐默认值并丢弃非法外观', () => {
+  assert.deepEqual(api.normalizeSettings(null), { style: 'aurora', tools: true });
   assert.deepEqual(api.normalizeSettings({ style: 'matrix', theme: 'dark', tools: false }), {
-    style: 'matrix', theme: 'dark', tools: false
+    style: 'matrix', tools: false
   });
   assert.deepEqual(api.normalizeSettings({ style: 'nope', theme: 'blue', tools: 'yes' }), {
-    style: 'aurora', theme: 'auto', tools: true
+    style: 'aurora', tools: true
   });
 });
 
-test('resolveTheme 支持跟随系统、浅色、深色', () => {
-  assert.equal(api.resolveTheme('auto', true), 'dark');
-  assert.equal(api.resolveTheme('auto', false), 'light');
-  assert.equal(api.resolveTheme('light', true), 'light');
-  assert.equal(api.resolveTheme('dark', false), 'dark');
+test('skinTone 由皮肤背景决定卡片明暗', () => {
+  assert.equal(api.skinTone('dino'), 'light');
+  assert.equal(api.skinTone('factory'), 'light');
+  assert.equal(api.skinTone('aurora'), 'dark');
+  assert.equal(api.skinTone('matrix'), 'dark');
+  assert.equal(api.skinTone('pixel-lab'), 'dark');
+  assert.equal(api.skinTone('pixel-elden'), 'dark');
+  assert.equal(api.skinTone('nope'), 'dark');
 });
 
 test('设置写入本地存储后可读回，坏数据回退默认值', () => {
   window.localStorage.data.clear();
-  assert.deepEqual(api.readSettings(), { style: 'aurora', theme: 'auto', tools: true });
+  assert.deepEqual(api.readSettings(), { style: 'aurora', tools: true });
   api.writeSettings({ style: 'ecg', theme: 'dark', tools: false });
-  assert.deepEqual(api.readSettings(), { style: 'dino', theme: 'dark', tools: false });
+  assert.deepEqual(api.readSettings(), { style: 'dino', tools: false });
   window.localStorage.data.set('dsh-thinking-viz:settings:v2', '{not json');
-  assert.deepEqual(api.readSettings(), { style: 'aurora', theme: 'auto', tools: true });
+  assert.deepEqual(api.readSettings(), { style: 'aurora', tools: true });
 });
 
 test('publishSettings 归一化、写入本地存储并返回保存值', () => {
   window.localStorage.data.clear();
   const next = api.publishSettings({ style: 'gauge', theme: 'nope', tools: 'x' });
-  assert.deepEqual(next, { style: 'gauge', theme: 'auto', tools: true });
+  assert.deepEqual(next, { style: 'gauge', tools: true });
   assert.deepEqual(api.readSettings(), next);
 });
 

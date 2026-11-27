@@ -104,7 +104,7 @@ for (const panel of [760, 920]) {
 }
 
 const light = await open(920, 'light');
-await check('pixel scene stays legible on a light host', async () => {
+await check('pixel-lab keeps its dark card and a legible scene', async () => {
   const colors = await light.page.evaluate(() => {
     const canvas = document.querySelector('.tv-pixel canvas');
     const data = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
@@ -112,7 +112,9 @@ await check('pixel scene stays legible on a light host', async () => {
     for (let i = 0; i < data.length; i += 16) set.add(data[i] + ',' + data[i + 1] + ',' + data[i + 2]);
     return set.size;
   });
-  assert.ok(colors > 8, 'light host keeps the pixel scene');
+  const tone = await light.page.evaluate(() => document.querySelector('.tv-root').getAttribute('data-theme'));
+  assert.equal(tone, 'dark');
+  assert.ok(colors > 8, 'dark card keeps the pixel scene');
 });
 await light.page.close();
 

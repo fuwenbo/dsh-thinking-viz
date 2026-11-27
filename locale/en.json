@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Thinking visualiser",
-    "description": "While the model works, show the real reasoning stream, current activity and tool trail above the composer; fourteen skins (aurora, matrix, dino, race, factory, deep sea, pixel lab, pixel grove, Lands Between, Survival Protocol, Vice City Nights, Journey to the West, Wizarding Academy, Avengers Command) and theme are configurable from the plugin detail page."
+    "description": "While the model works, show the real reasoning stream, current activity and tool trail above the composer; fourteen skins (aurora, matrix, dino, race, factory, deep sea, pixel lab, pixel grove, Lands Between, Survival Protocol, Vice City Nights, Journey to the West, Wizarding Academy, Avengers Command) are configurable from the plugin detail page, and the card follows the scene tone automatically."
   },
   "race.read": "LIVE THINKING",
   "pixel.live": "LIVE PIXEL",

@@ -147,16 +147,21 @@ window.__ModuleLoader__.load({
     const STYLES = {
       aurora: { labelKey: 'style.aurora', hintKey: 'style.aurora.hint' },
       matrix: { labelKey: 'style.matrix', hintKey: 'style.matrix.hint' },
-      dino: { labelKey: 'style.dino', hintKey: 'style.dino.hint' },
+      dino: { labelKey: 'style.dino', hintKey: 'style.dino.hint', tone: 'light' },
       gauge: { labelKey: 'style.gauge', hintKey: 'style.gauge.hint' },
-      factory: { labelKey: 'style.factory', hintKey: 'style.factory.hint' },
+      factory: { labelKey: 'style.factory', hintKey: 'style.factory.hint', tone: 'light' },
       deepsea: { labelKey: 'style.deepsea', hintKey: 'style.deepsea.hint' },
       'pixel-lab': { labelKey: 'style.pixel-lab', hintKey: 'style.pixel-lab.hint' },
       'pixel-grove': { labelKey: 'style.pixel-grove', hintKey: 'style.pixel-grove.hint' }
     };
     const STYLE_KEYS = ['aurora', 'matrix', 'dino', 'gauge', 'factory', 'deepsea', 'pixel-lab', 'pixel-grove'];
-    const THEMES = ['auto', 'light', 'dark'];
-    const DEFAULT_SETTINGS = { style: 'aurora', theme: 'auto', tools: true };
+    /* Card chrome follows the scene, not a user theme. Scenes that paint a
+       bright background declare tone:'light'; everything else is dark. */
+    function skinTone(style) {
+      const entry = STYLES[style];
+      return entry && entry.tone === 'light' ? 'light' : 'dark';
+    }
+    const DEFAULT_SETTINGS = { style: 'aurora', tools: true };
 
     const DICTS = {
       en: {
@@ -182,10 +187,6 @@ window.__ModuleLoader__.load({
         'turnStep': 'Turn {turn} · Step {step}',
         'turnOnly': 'Turn {turn}',
         'settings.style': 'Appearance',
-        'settings.theme': 'Theme',
-        'settings.theme.auto': 'Auto',
-        'settings.theme.light': 'Light',
-        'settings.theme.dark': 'Dark',
         'settings.tools': 'Show activity trail',
         'gauge.avg': '2.5s avg',
         'race.read': 'LIVE THINKING',
@@ -264,10 +265,6 @@ window.__ModuleLoader__.load({
         'turnStep': '第 {turn} 轮 · 第 {step} 步',
         'turnOnly': '第 {turn} 轮',
         'settings.style': '外观',
-        'settings.theme': '主题',
-        'settings.theme.auto': '跟随系统',
-        'settings.theme.light': '浅色',
-        'settings.theme.dark': '深色',
         'settings.tools': '显示活动轨迹',
         'gauge.avg': '2.5s 均速',
         'race.read': '真实思考',
@@ -389,6 +386,9 @@ window.__ModuleLoader__.load({
   --tv-h-rail: 22px;
   --tv-font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
   --tv-motion: 220ms;
+}
+.tv-root[data-collapsed='1'] {
+  min-height: var(--tv-h-head);
 }
 .tv-root[data-theme='dark'] {
   --tv-bg: rgba(20, 21, 27, 0.94);
@@ -1504,7 +1504,6 @@ window.__ModuleLoader__.load({
       return {
         /* 0.4.x 的 ecg 外观已由小恐龙取代，老设置自动迁移。 */
         style: raw.style === 'ecg' ? 'dino' : (STYLES[raw.style] ? raw.style : DEFAULT_SETTINGS.style),
-        theme: THEMES.indexOf(raw.theme) >= 0 ? raw.theme : DEFAULT_SETTINGS.theme,
         tools: typeof raw.tools === 'boolean' ? raw.tools : DEFAULT_SETTINGS.tools
       };
     }
@@ -1548,21 +1547,6 @@ window.__ModuleLoader__.load({
       if (!subject || typeof subject !== 'object') return false;
       if (subject.kind !== 'bundle' && subject.kind !== 'row') return false;
       return Boolean(subject.pkg && subject.pkg.name === PKG);
-    }
-
-    /** Decide the effective palette; 'auto' follows the host's color scheme. */
-    function resolveTheme(preference, systemDark) {
-      if (preference === 'dark') return 'dark';
-      if (preference === 'light') return 'light';
-      return systemDark ? 'dark' : 'light';
-    }
-
-    function readSystemDark() {
-      try {
-        return window.matchMedia('(prefers-color-scheme: dark)').matches === true;
-      } catch (error) {
-        return false;
-      }
     }
 
     function readCollapsed() {
@@ -2172,32 +2156,6 @@ window.__ModuleLoader__.load({
       }, [active, setNow]);
       return state[0];
     }
-
-    function useSystemDark() {
-      const state = React.useState(readSystemDark);
-      const setDark = state[1];
-      React.useEffect(() => {
-        let media;
-        try {
-          media = window.matchMedia('(prefers-color-scheme: dark)');
-        } catch (error) {
-          return undefined;
-        }
-        const onChange = event => setDark(event.matches === true);
-        if (typeof media.addEventListener === 'function') {
-          media.addEventListener('change', onChange);
-          return () => media.removeEventListener('change', onChange);
-        }
-        if (typeof media.addListener === 'function') {
-          media.addListener(onChange);
-          return () => media.removeListener(onChange);
-        }
-        return undefined;
-      }, [setDark]);
-      return state[0];
-    }
-
-    /* ---- canvas helpers ---- */
 
     function fitCanvas(canvas) {
       const width = Math.max(1, Math.floor(canvas.clientWidth || 0));
@@ -6954,21 +6912,6 @@ SKINS['pixel-wizard'] = function PixelWizardSkin(props) {
             h('small', null, t(STYLES[key].hintKey))
           ))
         ),
-        h('span', { key: 'label-theme', className: 'tv-pop-label' }, t('settings.theme')),
-        h(
-          'div',
-          { key: 'seg', className: 'tv-seg' },
-          THEMES.map(theme => h(
-            'button',
-            {
-              key: theme,
-              type: 'button',
-              'data-active': settings.theme === theme ? '1' : '0',
-              onClick: () => onChange({ theme: theme })
-            },
-            t('settings.theme.' + theme)
-          ))
-        ),
         h(
           'label',
           { key: 'toggle', className: 'tv-toggle-off' },
@@ -7093,7 +7036,6 @@ SKINS['pixel-wizard'] = function PixelWizardSkin(props) {
         setSettings(publishSettings(Object.assign({}, settings, patch)));
       };
 
-      const systemDark = useSystemDark();
       const now = useNow(running);
       const cacheKey = sessionId === undefined || sessionId === null ? '' : String(sessionId);
       const bookRef = React.useRef(BOOK_CACHE.get(cacheKey) || createBook(-1));
@@ -7177,8 +7119,8 @@ SKINS['pixel-wizard'] = function PixelWizardSkin(props) {
         : (shownReasoning !== '' ? shownReasoning : shownAnswer);
       const streamingNow = book.lastActivityAt > 0 && now - book.lastActivityAt < 1200;
       const mindFresh = book.lastReasoningAt > 0 && now - book.lastReasoningAt < 1200;
-      const theme = resolveTheme(settings.theme, systemDark);
       const skin = STYLES[settings.style] ? settings.style : DEFAULT_SETTINGS.style;
+      const theme = skinTone(skin);
       const Skin = SKINS[skin];
       const step = book.step > 0 ? book.step : 0;
       const signals = {
@@ -7233,6 +7175,7 @@ SKINS['pixel-wizard'] = function PixelWizardSkin(props) {
           'data-thinking-viz': '1',
           'data-skin': skin,
           'data-theme': theme,
+          'data-collapsed': collapsed ? '1' : '0',
           'data-phase': phase,
           role: 'group',
           'aria-label': t('aria.label')
@@ -7355,7 +7298,7 @@ SKINS['pixel-wizard'] = function PixelWizardSkin(props) {
         splitBlocks: splitBlocks,
         resolveTurn: resolveTurn,
         normalizeSettings: normalizeSettings,
-        resolveTheme: resolveTheme,
+        skinTone: skinTone,
         readSettings: readSettings,
         writeSettings: writeSettings,
         publishSettings: publishSettings,
