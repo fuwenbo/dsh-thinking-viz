@@ -5820,6 +5820,27 @@ const PIXEL_REGISTRY = createPixelRegistry();
       );
     }
 
+    /**
+     * Plan one jump so the runner's feet are above the totem for the entire
+     * pass. At the overlap edges the parabola is exactly `height` above
+     * ground; the lead time puts that edge at the start of the pass.
+     */
+    function dinoJumpPlan(obstacleWidth, obstacleHeight, speed) {
+      /* The whole sprite has to clear the totem, not just the feet: the
+         tail is still above the block when the legs would have landed. */
+      const footWidth = 27;
+      const rate = Math.max(24, speed);
+      const overlap = (obstacleWidth + footWidth) / rate;
+      const apex = Math.max(17, obstacleHeight + 7);
+      const above = Math.max(0.04, 1 - obstacleHeight / apex);
+      const share = Math.max(0.3, Math.sqrt(above));
+      const airTime = Math.min(3.8, Math.max(0.55, (overlap / share) * 1.04));
+      const gravity = (8 * apex) / (airTime * airTime);
+      const jumpSpeed = (gravity * airTime) / 2;
+      const leadTime = Math.max(0, (airTime - overlap) / 2);
+      return { overlap, apex, airTime, gravity, jumpSpeed, leadTime };
+    }
+
     function drawDino(canvas, text, cps, charsTotal, phase, brand, dim) {
       const fitted = fitCanvas(canvas);
       if (!fitted) return;
@@ -5892,27 +5913,18 @@ const PIXEL_REGISTRY = createPixelRegistry();
       for (const obstacle of state.obstacles) obstacle.x -= state.speed * dt;
       state.obstacles = state.obstacles.filter(obstacle => obstacle.x > -24);
 
-      /* Never clip a totem: if the feet are not above its top, slide it behind. */
-      const dinoBody = 27;
-      for (const obstacle of state.obstacles) {
-        const overlapping = obstacle.x < dinoX + dinoBody - 1 && obstacle.x + obstacle.w > dinoX;
-        if (overlapping && state.y > -obstacle.h - 2) obstacle.x = dinoX - obstacle.w - 1;
-      }
 
       const dinoW = 26;
       const speed = Math.max(24, state.speed);
       const next = state.obstacles.find(obstacle => obstacle.x + obstacle.w > dinoX + dinoW * 0.55);
-      /* Air time is fitted to the overlap window, so the dino is up for the whole pass. */
-      const overlapTime = next ? (next.w + dinoW) / speed : 0.24;
-      const apex = 17 + Math.min(2, cps * 0.25);
-      const airTime = Math.min(2.9, Math.max(0.6, overlapTime / 0.55 + 0.05));
-      const gravity = (8 * apex) / (airTime * airTime);
-      const jumpSpeed = (gravity * airTime) / 2;
+      const plan = dinoJumpPlan(next ? next.w : 11, next ? next.h : 11, speed);
+      /* Start early enough that the totem enters under the feet at the edge
+         of the arc, instead of relying on a post-hoc collision push. */
       const lead = next ? (next.x - (dinoX + dinoW)) / speed : Number.POSITIVE_INFINITY;
-      if (!state.air && next && lead <= airTime * 0.45 && lead > -0.06) {
+      if (!state.air && next && lead <= plan.leadTime && lead > -0.02) {
         state.air = true;
-        state.vy = -jumpSpeed;
-        state.gravity = gravity;
+        state.vy = -plan.jumpSpeed;
+        state.gravity = plan.gravity;
       }
       if (state.air) {
         state.y += state.vy * dt;
@@ -7308,6 +7320,7 @@ SKINS['pixel-wizard'] = function PixelWizardSkin(props) {
         advanceBook: advanceBook,
         rateFromSamples: rateFromSamples,
         gaugeAngle: gaugeAngle,
+        dinoJumpPlan: dinoJumpPlan,
         elapsedLabel: elapsedLabel,
         toolList: toolList,
         toolDuration: toolDuration,

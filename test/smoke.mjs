@@ -402,6 +402,23 @@ test('rateFromSamples 只统计窗口内的真实字符增量', () => {
   assert.equal(api.rateFromSamples(null, 0, 2500), 0);
 });
 
+test('dinoJumpPlan 保证整块字符从脚下通过，不靠推动障碍', () => {
+  for (const h of [11, 22]) {
+    for (const w of [11, 22]) {
+      for (const speed of [30, 80, 180]) {
+        const plan = api.dinoJumpPlan(w, h, speed);
+        assert.ok(plan.apex > h, `${w}x${h}@${speed} apex too low`);
+        const t = plan.leadTime;
+        const T = plan.airTime;
+        const A = plan.apex;
+        const y = -4 * A * (t / T) * (1 - t / T);
+        assert.ok(y <= -h + 0.5, `${w}x${h}@${speed}: foot at ${y.toFixed(1)} vs top ${-h}`);
+        assert.ok(Math.sqrt(1 - h / A) * T >= plan.overlap * 0.98, `${w}x${h}@${speed} air too short`);
+      }
+    }
+  }
+});
+
 test('gaugeAngle 把字符速率映射到 -180°..0° 并夹紧', () => {
   assert.equal(api.gaugeAngle(0, 40), -180);
   assert.equal(api.gaugeAngle(20, 40), -90);
