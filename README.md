@@ -258,6 +258,7 @@ VISUAL-01/02/03 三条分支的改动最后收进当前分支，统一成一套�
 | `preview/` | 视觉预览工装（真实 React + 假数据），只用于排版自查 |
 | `VISUAL-SPEC.md` | 所有皮肤共用的卡片骨架、断点、主题、性能与数据真实性契约 |
 | `VISUAL-CHANGELOG.md` | 视觉迭代的改动、测试与验收状态 |
+| `PIXEL-02-07-INTEGRATION-REPORT.md` | 六款主题的开发、集成、测试与验收记录 |
 | `themes/pixel-*/` | 六款主题的素材、manifest、注册片段与主题测试（开发态，不随 npm 包发布） |
 | `PIXEL-*.md` | 像素引擎规格、素材规范、事件映射与变更记录 |
 | `assets/` | 像素素材：`dino-santa.webp` / `dino-runner.png`（恐龙跑者）、`cars/*.png`（911 / F40 / Diablo）、`pixel/*.png`（引擎 Demo 角色/道具/背景） |
