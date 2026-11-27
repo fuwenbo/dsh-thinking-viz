@@ -2,3 +2,4 @@ node_modules/
 preview/bundle.js
 preview/out/
 .preview-*/
+dist/
